@@ -52,7 +52,7 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
       : props.level === 4
       ? "20px !important"
       : "16px !important"};
-  color: ${(props) => props.color || "#181818"};
+  color: ${(props) => props.color || "#181818"} !important;
   line-height: 1.2;
   font-weight: ${(props) => (props.fontWeight !== undefined ? props.fontWeight : 600)} !important;
   margin: ${(props) => (props.margin !== undefined ? props.margin : "16px 0")};

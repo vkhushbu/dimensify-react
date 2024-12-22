@@ -24,6 +24,33 @@ const ContentContainer = styled(Container)`
   align-items: center;
 `;
 
+const TextImageSection = styled.div`
+  background-color: #848484;
+  border-radius: 32px;
+  display: flex;
+  margin-bottom: 72px;
+`;
+
+const TextImageSectionInner = styled.div`
+  margin: 50px;
+  padding: 32px;
+  background-color: #9B9B9B;
+  width: 50%;
+  border-radius: 32px;
+
+  &:first-child {
+    margin-right: 25px;
+  }
+
+  &:last-child {
+    margin-left: 25px;
+  }
+`;
+
+const ImageWrapper = styled.img`
+  width: 100%;
+`
+
 export default function Home() {
   const items = Array.from({ length: 20 }, (_, index) => (
     <CardComponent key={index} />
@@ -85,7 +112,50 @@ export default function Home() {
         <FlexBox $wrap="wrap" $justify="space-between" $gap={20} $width="100%">
           {items}
         </FlexBox>
+
+        <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
+          <PrimaryButton
+            icon={<MdArrowForward size={18} />}
+            iconPosition="end"
+            type="primary"
+            className="mt-5"
+          >
+            Explore 3D Model Library
+          </PrimaryButton>
+        </FlexBox>
       </Container>
+
+      <TextImageSection>
+
+        <TextImageSectionInner>
+          <StyledTitle level={4} color="white">
+            TEXT TO 3D
+          </StyledTitle>
+
+          <StyledTitle level={2} color="white">
+            Cast your spell and <br/> watch your ideas <br/> come to life!
+          </StyledTitle>
+
+          <StyledParagraph color="white" className="mb-5 pb-3">
+            With Dimensify’s Text to 3D feature, transform simple text prompts into fully-realized 3D models, perfect for design, games, and more.
+          </StyledParagraph>
+
+          <ImageWrapper src="/images/text-to-3d.png" alt="Text to 3D" />
+        </TextImageSectionInner>
+
+        <TextImageSectionInner>
+          <StyledTitle level={4} color="white">
+            IMAGE TO 3D
+          </StyledTitle>
+          <StyledTitle level={2} color="white">
+            2D images into <br /> stunning 3D models <br /> in just a few clicks!
+          </StyledTitle>
+          <StyledParagraph color="white" className="mb-5 pb-3">
+            Dimensify’s Image to 3D tool lets you transform your concept art into tangible 3D models, perfect for your next creative project.
+          </StyledParagraph>
+          <ImageWrapper src="/images/image-to-3d.png" alt="Text to 3D" />
+        </TextImageSectionInner>
+      </TextImageSection>
     </>
   );
 }
