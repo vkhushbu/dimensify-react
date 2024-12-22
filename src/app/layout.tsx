@@ -1,8 +1,9 @@
 "use client";
 
-import { Inter } from "next/font/google";
+import { Inter, Figtree } from "next/font/google";
 import "./../styles/fonts.css";
-import "./globals.css";
+import "./../styles/bootstrap-utilities.min.css";
+import "./../styles/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider, Layout, Menu } from "antd";
 import styled, { ThemeProvider } from "styled-components";
@@ -17,7 +18,10 @@ const interFont = Inter({
   subsets: ["latin"],
 });
 
-const gothamFontVariable = "--font-gotham";
+const figtreeFont = Figtree({
+  variable: "--font-figtree",
+  subsets: ["latin"],
+});
 
 const AppLayout = styled(Layout)`
   background-color: #fff;
@@ -30,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${interFont.variable} ${gothamFontVariable}`}>
+      <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <AntdRegistry>
           <ConfigProvider theme={theme}>
             <StyledComponentsRegistry>

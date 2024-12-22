@@ -5,3 +5,4 @@ export * from "./Content";
 export * from "./Footer";
 export * from "./FlexBox";
 export * from "./Container";
+export * from "./Card";

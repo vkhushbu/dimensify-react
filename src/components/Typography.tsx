@@ -35,6 +35,8 @@ export const StyledParagraph = styled(Paragraph)<StyledParagraphProps>`
 `;
 
 interface StyledTitleProps extends StyledParagraphProps {
+  margin?: string;
+  fontWeight?: number;
 }
 
 export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
@@ -42,18 +44,20 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
 }))<StyledTitleProps>`
   font-size: ${(props) =>
     props.level === 1
-      ? "32px"
+      ? "72px !important"
       : props.level === 2
-      ? "28px"
+      ? "48px !important"
       : props.level === 3
-      ? "24px"
+      ? "24px !important"
       : props.level === 4
-      ? "20px"
-      : "16px"};
+      ? "20px !important"
+      : "16px !important"};
   color: ${(props) => props.color || "#181818"};
   line-height: 1.2;
-  font-weight: ${(props) => (props.level === 1 ? "700" : "600")};
-  margin: 16px 0;
-  font-family: var(--font-inter);
+  font-weight: ${(props) => (props.fontWeight !== undefined ? props.fontWeight : 600)} !important;
+  margin: ${(props) => (props.margin !== undefined ? props.margin : "16px 0")};
   text-align: ${(props) => props.align || "left"};
+  font-family: var(--font-figtree);
+  margin-top: 0px !important;
+  margin-bottom: 0px !important;
 `;
