@@ -1,44 +1,64 @@
 import React from "react";
+import { Layout, Menu } from "antd";
 import styled from "styled-components";
+import { PrimaryButton } from "./Button";
+import { MdArrowForward } from "react-icons/md";
+import { FlexBox } from "./FlexBox";
+import Image from "next/image";
+import { Container } from "./Container";
 
-const HeaderContainer = styled.header`
-  padding: 16px;
-  background-color: #f0f2f5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+const AppHeader = Layout.Header;
+
+const CustomAppHeader = styled(AppHeader)`
+  background-color: transparent;
+  padding: 0px;
+  position: absolute;
+  width: 1440px;
+  margin-top: 24px;
 `;
 
-const Logo = styled.h1`
-  margin: 0;
-  font-size: 1.5rem;
+const Logo = styled(Image)``;
+
+const NavMenu = styled(Menu)`
+  border-bottom: none;
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 16px;
 `;
 
-const Nav = styled.nav`
-  display: flex;
-  gap: 16px;
-
-  a {
-    text-decoration: none;
-    color: #635bff;
-    font-weight: bold;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-`;
-
-const Header: React.FC = () => {
+const Header = () => {
   return (
-    <HeaderContainer>
-      <Logo>My Website</Logo>
-      <Nav>
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
-      </Nav>
-    </HeaderContainer>
+    <Container>
+      <CustomAppHeader>
+        <FlexBox $justify="space-between" $align="center">
+          <FlexBox $align="center" $gap={20}>
+            <Logo
+              src="/images/logo.png"
+              height={54}
+              width={154}
+              alt="Dimensify"
+            />
+            <NavMenu
+              mode="horizontal"
+              defaultSelectedKeys={["home"]}
+              items={[
+                { label: "Home", key: "home" },
+                { label: "Community", key: "community" },
+                { label: "3D Generator", key: "3d-generator" },
+              ]}
+            />
+          </FlexBox>
+
+          <PrimaryButton
+            size="small"
+            icon={<MdArrowForward size={18} />}
+            iconPosition="end"
+          >
+            Login
+          </PrimaryButton>
+        </FlexBox>
+      </CustomAppHeader>
+    </Container>
   );
 };
 

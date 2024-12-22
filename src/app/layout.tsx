@@ -5,7 +5,7 @@ import "./../styles/fonts.css";
 import "./globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { ConfigProvider, Layout, Menu } from "antd";
-import { ThemeProvider } from "styled-components";
+import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
 import Header from "@/components/Header";
@@ -19,10 +19,9 @@ const interFont = Inter({
 
 const gothamFontVariable = "--font-gotham";
 
-const items = new Array(15).fill(null).map((_, index) => ({
-  key: index + 1,
-  label: `nav ${index + 1}`,
-}));
+const AppLayout = styled(Layout)`
+  background-color: #fff;
+`;
 
 export default function RootLayout({
   children,
@@ -36,11 +35,11 @@ export default function RootLayout({
           <ConfigProvider theme={theme}>
             <StyledComponentsRegistry>
               <ThemeProvider theme={theme}>
-                <Layout>
+                <AppLayout>
                   <Header />
                   <Content>{children}</Content>
                   <Footer />
-                </Layout>
+                </AppLayout>
               </ThemeProvider>
             </StyledComponentsRegistry>
           </ConfigProvider>

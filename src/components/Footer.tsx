@@ -1,22 +1,21 @@
 import React from "react";
 import styled from "styled-components";
+import { StyledParagraph } from "./Typography";
+import { Container } from "./Container";
 
 const FooterContainer = styled.footer`
   padding: 16px;
-  background-color: #2A2A2A;
-  text-align: center;
-`;
-
-const FooterText = styled.p`
-  margin: 0;
-  font-size: 0.875rem;
-  color: #888;
+  background-color: #2a2a2a;
 `;
 
 const Footer: React.FC = () => {
   return (
     <FooterContainer>
-      <FooterText>© 2024 My Website. All rights reserved.</FooterText>
+      <Container>
+        <StyledParagraph color="white">
+          © Copyright 2024, All Rights Reserved by Dimensify
+        </StyledParagraph>
+      </Container>
     </FooterContainer>
   );
 };

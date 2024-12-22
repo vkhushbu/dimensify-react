@@ -15,6 +15,14 @@ const BaseButton = styled(Button)`
   text-underline-position: from-font;
   text-decoration-skip-ink: none;
   box-shadow: none;
+
+  &.ant-btn-sm {
+    padding-top: 23px !important;
+    padding-bottom: 23px !important;
+    padding-left: 28px !important;
+    padding-right: 28px !important;
+    border-radius: ${({ theme }) => theme.token.borderRadius}px !important;
+  }
 `
 
 export const PrimaryButton = styled(BaseButton)`
