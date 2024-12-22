@@ -3,11 +3,19 @@ import { Button } from 'antd';
 import styled from 'styled-components';
 
 const BaseButton = styled(Button)`
-  min-width: 195px;
   padding-top: 27px !important;
   padding-bottom: 27px !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+  font-family: Inter;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  box-shadow: none;
 `
 
 export const PrimaryButton = styled(BaseButton)`
-  min-width: '180px';
 `;

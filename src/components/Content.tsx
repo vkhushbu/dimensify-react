@@ -2,8 +2,8 @@ import React from "react";
 import styled from "styled-components";
 
 const ContentContainer = styled.main`
-  min-height: calc(100vh - 200px); /* Adjust based on Header and Footer height */
-  padding: 16px;
+  min-height: calc(100vh - 200px);
+  padding: 16px 72px;
   background-color: #ffffff;
 `;
 

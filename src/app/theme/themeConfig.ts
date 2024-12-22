@@ -8,6 +8,7 @@ const theme: ThemeConfig = {
   components: {
     Button: {
       defaultBorderColor: "#181818",
+      fontFamily: "inter"
     },
   },
 };
