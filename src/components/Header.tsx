@@ -13,8 +13,16 @@ const CustomAppHeader = styled(AppHeader)`
   background-color: transparent;
   padding: 0px;
   position: absolute;
-  width: 1440px;
-  margin-top: 24px;
+  top: 24px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: calc(100% - 40px);
+  max-width: 1440px;
+
+  @media (min-width: 1440px) {
+    width: 1440px;
+  }
 `;
 
 const Logo = styled(Image)``;
