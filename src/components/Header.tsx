@@ -6,13 +6,14 @@ import { MdArrowForward } from "react-icons/md";
 import { FlexBox } from "./FlexBox";
 import Image from "next/image";
 import { Container } from "./Container";
+import Link from "next/link";
 
 const AppHeader = Layout.Header;
 
 const CustomAppHeader = styled(AppHeader)`
   background-color: transparent;
   padding: 0px;
-  position: absolute;
+  // position: absolute;
   top: 24px;
   left: 0;
   right: 0;
@@ -50,8 +51,8 @@ const Header = () => {
               mode="horizontal"
               defaultSelectedKeys={["home"]}
               items={[
-                { label: "Home", key: "home" },
-                { label: "Community", key: "community" },
+                { label: <Link href="/">Home</Link>, key: "home" },
+                { label: <Link href="/community">Community</Link>, key: "community" },
                 { label: "3D Generator", key: "3d-generator" },
               ]}
             />

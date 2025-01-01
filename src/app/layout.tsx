@@ -5,7 +5,7 @@ import "./../styles/fonts.css";
 import "./../styles/bootstrap-utilities.min.css";
 import "./../styles/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
-import { ConfigProvider, Layout, Menu } from "antd";
+import { ConfigProvider, Layout } from "antd";
 import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
