@@ -1,42 +1,49 @@
 "use client";
+
 import { Input } from "antd";
 import styled from "styled-components";
-import {  MdSearch } from "react-icons/md";
+import { MdSearch } from "react-icons/md";
+
+interface InputComponentProps {
+  width?: string;
+  height?: string;
+  borderRadius?: string;
+}
 
 const PrimaryInput = styled(Input)`
-  width: 648px;
-  height: 61px;
+  width: ${(props) => props.width || "648px"};
+  height: ${(props) => props.height || "61px"};
+  // border-radius: ${({ theme }) => theme.Input.borderRadius}px !important;
   position: relative;
-  top: 30px;
-  gap: 0px;
   border: 1px solid #dedede;
   font-size: 16px;
   line-height: 25.6px;
-  text-align: left;
-  border-radius: 20px;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  font-family: Inter;
+  font-weight: 600;
+  box-shadow: none;
+
+  .ant-input-prefix {
+    margin-right: 10px;
+  }
 
   &::placeholder {
     color: #bfbfbf;
-    font-style: italic;
-  }
-
-  &:hover {
-    border-color: #dedede; /* Border color on hover */
-    opacity: 1; /* Make visible on hover */
-  }
-
-  &:focus {
-    border-color: #dedede; /* Border color on focus */
-    box-shadow: 0 0 2px rgba(7, 7, 7, 0.5);
-    outline: none;
-    opacity: 1;
   }
 `;
 
-const InputComponent = () => {
+const InputComponent: React.FC<InputComponentProps> = ({
+  width,
+  height,
+  borderRadius,
+}) => {
   return (
     <PrimaryInput
-      prefix={<MdSearch size={24}/>}
+      width={width}
+      height={height}
+      border-radius={borderRadius}
+      prefix={<MdSearch size={24} />}
       placeholder="Search by Model or Artist name"
     />
   );

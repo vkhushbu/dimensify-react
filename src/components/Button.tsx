@@ -1,8 +1,23 @@
-"use client"
-import { Button } from 'antd';
-import styled from 'styled-components';
+"use client";
+import { Button } from "antd";
+import styled from "styled-components";
 
-const BaseButton = styled(Button)`
+const getColor = (borderColor?: string): string => {
+  switch (borderColor) {
+    case "white":
+      return "#ffffff";
+    case "grey":
+      return "#dedede";
+    case "black":
+      return "#000000";
+    default:
+      return "#000000";
+  }
+};
+
+const BaseButton = styled(Button).attrs<{ borderColor?: string }>((props) => ({
+  borderColor: props.borderColor,
+}))`
   padding-top: 27px !important;
   padding-bottom: 27px !important;
   padding-left: 32px !important;
@@ -23,7 +38,7 @@ const BaseButton = styled(Button)`
     padding-right: 28px !important;
     border-radius: ${({ theme }) => theme.token.borderRadius}px !important;
   }
-`
-
-export const PrimaryButton = styled(BaseButton)`
+  border: 1px solid ${(props) => getColor(props.borderColor)};
 `;
+
+export const PrimaryButton = styled(BaseButton)``;

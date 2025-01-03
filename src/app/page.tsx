@@ -7,6 +7,7 @@ import {
   FlexBox,
   Container,
 } from "@/components";
+import BannerComponent from "@/components/Banner";
 import CardComponent from "@/components/Card";
 import { MdArrowForward } from "react-icons/md";
 import styled from "styled-components";
@@ -156,6 +157,7 @@ export default function Home() {
           <ImageWrapper src="/images/image-to-3d.png" alt="Text to 3D" />
         </TextImageSectionInner>
       </TextImageSection>
+      <BannerComponent/>
     </>
   );
 }

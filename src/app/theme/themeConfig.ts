@@ -10,6 +10,10 @@ const theme: ThemeConfig = {
       defaultBorderColor: "#181818",
       fontFamily: "inter"
     },
+    Input: {
+      hoverBorderColor: "#181818",
+      borderRadius: 20,
+    }
   },
 };
 

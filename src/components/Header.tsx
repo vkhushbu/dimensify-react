@@ -1,4 +1,3 @@
-import React from "react";
 import { Layout, Menu } from "antd";
 import styled from "styled-components";
 import { PrimaryButton } from "./Button";
@@ -7,13 +6,14 @@ import { FlexBox } from "./FlexBox";
 import Image from "next/image";
 import { Container } from "./Container";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import LoginSidebar from "@/components/login-sidebar";
 
 const AppHeader = Layout.Header;
 
 const CustomAppHeader = styled(AppHeader)`
   background-color: transparent;
   padding: 0px;
-  // position: absolute;
   top: 24px;
   left: 0;
   right: 0;
@@ -35,7 +35,24 @@ const NavMenu = styled(Menu)`
   font-size: 16px;
 `;
 
-const Header = () => {
+const Header: React.FC = () => {
+  const [drawerVisible, setDrawerVisible] = useState(false);
+
+  const openDrawer = () => {
+    setDrawerVisible(true);
+  };
+
+  const closeDrawer = () => {
+    setDrawerVisible(false);
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = drawerVisible ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [drawerVisible]);
+
   return (
     <Container>
       <CustomAppHeader>
@@ -52,7 +69,10 @@ const Header = () => {
               defaultSelectedKeys={["home"]}
               items={[
                 { label: <Link href="/">Home</Link>, key: "home" },
-                { label: <Link href="/community">Community</Link>, key: "community" },
+                {
+                  label: <Link href="/community">Community</Link>,
+                  key: "community",
+                },
                 { label: "3D Generator", key: "3d-generator" },
               ]}
             />
@@ -62,11 +82,13 @@ const Header = () => {
             size="small"
             icon={<MdArrowForward size={18} />}
             iconPosition="end"
+            onClick={openDrawer}
           >
             Login
           </PrimaryButton>
         </FlexBox>
       </CustomAppHeader>
+      <LoginSidebar open={drawerVisible} onClose={closeDrawer} />
     </Container>
   );
 };
