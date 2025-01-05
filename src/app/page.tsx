@@ -7,7 +7,6 @@ import {
   FlexBox,
   Container,
 } from "@/components";
-import BannerComponent from "@/components/Banner";
 import CardComponent from "@/components/Card";
 import { MdArrowForward } from "react-icons/md";
 import styled from "styled-components";
@@ -35,7 +34,7 @@ const TextImageSection = styled.div`
 const TextImageSectionInner = styled.div`
   margin: 50px;
   padding: 32px;
-  background-color: #9B9B9B;
+  background-color: #9b9b9b;
   width: 50%;
   border-radius: 32px;
 
@@ -50,7 +49,7 @@ const TextImageSectionInner = styled.div`
 
 const ImageWrapper = styled.img`
   width: 100%;
-`
+`;
 
 export default function Home() {
   const items = Array.from({ length: 20 }, (_, index) => (
@@ -127,18 +126,18 @@ export default function Home() {
       </Container>
 
       <TextImageSection>
-
         <TextImageSectionInner>
           <StyledTitle level={4} color="white">
             TEXT TO 3D
           </StyledTitle>
 
           <StyledTitle level={2} color="white">
-            Cast your spell and <br/> watch your ideas <br/> come to life!
+            Cast your spell and <br /> watch your ideas <br /> come to life!
           </StyledTitle>
 
           <StyledParagraph color="white" className="mb-5 pb-3">
-            With Dimensify’s Text to 3D feature, transform simple text prompts into fully-realized 3D models, perfect for design, games, and more.
+            With Dimensify’s Text to 3D feature, transform simple text prompts
+            into fully-realized 3D models, perfect for design, games, and more.
           </StyledParagraph>
 
           <ImageWrapper src="/images/text-to-3d.png" alt="Text to 3D" />
@@ -149,15 +148,16 @@ export default function Home() {
             IMAGE TO 3D
           </StyledTitle>
           <StyledTitle level={2} color="white">
-            2D images into <br /> stunning 3D models <br /> in just a few clicks!
+            2D images into <br /> stunning 3D models <br /> in just a few
+            clicks!
           </StyledTitle>
           <StyledParagraph color="white" className="mb-5 pb-3">
-            Dimensify’s Image to 3D tool lets you transform your concept art into tangible 3D models, perfect for your next creative project.
+            Dimensify’s Image to 3D tool lets you transform your concept art
+            into tangible 3D models, perfect for your next creative project.
           </StyledParagraph>
           <ImageWrapper src="/images/image-to-3d.png" alt="Text to 3D" />
         </TextImageSectionInner>
       </TextImageSection>
-      <BannerComponent/>
     </>
   );
 }

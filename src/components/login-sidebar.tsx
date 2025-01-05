@@ -3,6 +3,7 @@
 import { Drawer } from "antd";
 import { StyledParagraph, StyledTitle } from "./Typography";
 import PrimaryInput from "@/components/Input";
+import PasswordField from "./password";
 
 interface LoginSidebarProps {
   open: boolean;
@@ -19,8 +20,6 @@ const LoginSidebar: React.FC<LoginSidebarProps> = ({ open, onClose }) => {
       <StyledParagraph className="m-0">
         Welcome back. Enter your credentials to access your account
       </StyledParagraph>
-
-      <PrimaryInput width="409px" height="40px" border-radius="20px" />
     </Drawer>
   );
 };
