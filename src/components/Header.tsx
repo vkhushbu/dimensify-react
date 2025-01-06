@@ -2,12 +2,12 @@ import { Layout, Menu } from "antd";
 import styled from "styled-components";
 import { PrimaryButton } from "./Button";
 import { MdArrowForward } from "react-icons/md";
-import { FlexBox } from "./FlexBox";
+import { FlexBox } from "./flexBox";
 import Image from "next/image";
-import { Container } from "./Container";
+import { Container } from "./container";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import LoginSidebar from "@/components/login-sidebar";
+import LoginSidebar from "@/components/auth-sidebar";
 
 const AppHeader = Layout.Header;
 

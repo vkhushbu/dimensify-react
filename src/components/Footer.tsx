@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
-import { StyledParagraph } from "./Typography";
-import { Container } from "./Container";
+import { StyledParagraph } from "./typography";
+import { Container } from "./container";
 import Image from "next/image";
-import { FlexBox } from "./FlexBox";
+import { FlexBox } from "./flexBox";
 import Link from "next/link";
 
 const FooterContainer = styled.footer`

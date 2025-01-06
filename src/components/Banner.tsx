@@ -4,8 +4,8 @@ import React from "react";
 import styled from "styled-components";
 import { PrimaryButton } from "./Button";
 import { MdArrowForward } from "react-icons/md";
-import { FlexBox } from "./FlexBox";
-import { StyledParagraph, StyledTitle } from "./Typography";
+import { FlexBox } from "./flexBox";
+import { StyledParagraph, StyledTitle } from "./typography";
 
 const Card = styled.div`
   width: 590px;

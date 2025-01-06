@@ -1,0 +1,96 @@
+"use client";
+
+import { message } from "antd";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
+import {
+  FlexBox,
+  PrimaryButton,
+  StyledParagraph,
+  StyledTitle,
+} from "@/components";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { FormTextFormField } from "@/components/formElements";
+import { MdArrowForward } from "react-icons/md";
+import { forgotPassword } from "@/services";
+
+type ForgotPasswordFormValues = {
+  email: string;
+};
+
+const validationSchema = yup.object().shape({
+  email: yup
+    .string()
+    .email("Invalid email format")
+    .required("Email is required"),
+});
+
+const ForgotPassword: React.FC<unknown> = () => {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordFormValues>({
+    resolver: yupResolver(validationSchema),
+    defaultValues: {},
+  });
+
+  const onSubmit: SubmitHandler<ForgotPasswordFormValues> = async (data) => {
+    const { email } = data;
+
+    try {
+      const result = await forgotPassword(email);
+
+      if (result.success) {
+        message.success("Password reset link sent to your email.");
+      } else {
+        message.error(result.error || "Unable to send reset link.");
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        message.error(`An error occurred: ${error.message}`);
+      } else {
+        message.error("An unexpected error occurred. Please try again.");
+      }
+    }
+  };
+
+  return (
+    <>
+      <FlexBox $direction="column" $gap={10}>
+        <StyledTitle level={3} margin="0" fontWeight={700}>
+          Forgot Password?
+        </StyledTitle>
+
+        <StyledParagraph className="m-0">
+          Please enter the email you use to sign in to Dimensify. You will get
+          the reset link to the registerd email
+        </StyledParagraph>
+      </FlexBox>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <FlexBox $direction="column" $gap={10}>
+          <FormTextFormField<ForgotPasswordFormValues>
+            control={control}
+            name="email"
+            label="Email Address"
+            placeholder="hello@example.c"
+            errors={errors.email}
+          />
+
+          <PrimaryButton
+            htmlType="submit"
+            size="large"
+            icon={<MdArrowForward size={18} />}
+            iconPosition="end"
+            type="primary"
+          >
+            Request Password Reset
+          </PrimaryButton>
+        </FlexBox>
+      </form>
+    </>
+  );
+};
+
+export default ForgotPassword;

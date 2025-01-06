@@ -9,9 +9,9 @@ import { ConfigProvider, Layout } from "antd";
 import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
-import Header from "@/components/Header";
-import Content from "@/components/Content";
-import Footer from "@/components/Footer";
+import Header from "@/components/header";
+import Content from "@/components/content";
+import Footer from "@/components/footer";
 
 const interFont = Inter({
   variable: "--font-inter",

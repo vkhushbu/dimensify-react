@@ -7,7 +7,7 @@ import {
   FlexBox,
   Container,
 } from "@/components";
-import CardComponent from "@/components/Card";
+import CardComponent from "@/components/card";
 import { MdArrowForward } from "react-icons/md";
 import styled from "styled-components";
 

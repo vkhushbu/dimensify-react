@@ -11,9 +11,8 @@ import {
   MdArrowDownward,
 } from "react-icons/md";
 import styled from "styled-components";
-import PrimaryInput from "@/components/Input";
-import CardComponent from "@/components/Card";
-import BannerComponent from "@/components/Banner";
+import CardComponent from "@/components/card";
+// import BannerComponent from "@/components/Banner";
 
 const ContentContainer = styled(Container)`
   min-height: 900px;
@@ -92,12 +91,12 @@ export default function Community() {
               Free
             </PrimaryButton>
           </FlexBox>
-          <PrimaryInput width="648px" height="61px" />
+          {/* <PrimaryInput width="648px" height="61px" /> */}
           <HorizontalLine />
           <Container className="mt-5">
             <FlexBox $wrap="wrap" $gap={20} $width="100%">
               {firstTwoCards.map((card) => card)}
-              <BannerComponent />
+              {/* <BannerComponent /> */}
               {remainingCards.map((card) => card)}
             </FlexBox>
 
