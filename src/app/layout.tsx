@@ -10,7 +10,6 @@ import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
 import Header from "@/components/header";
-import Content from "@/components/content";
 import Footer from "@/components/footer";
 
 const interFont = Inter({
@@ -41,7 +40,7 @@ export default function RootLayout({
               <ThemeProvider theme={theme}>
                 <AppLayout>
                   <Header />
-                  <Content>{children}</Content>
+                    {children}
                   <Footer />
                 </AppLayout>
               </ThemeProvider>

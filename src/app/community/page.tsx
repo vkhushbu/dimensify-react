@@ -9,20 +9,12 @@ import {
   MdTrendingUp,
   MdMood,
   MdArrowDownward,
+  MdSearch,
 } from "react-icons/md";
-import styled from "styled-components";
 import CardComponent from "@/components/card";
-// import BannerComponent from "@/components/Banner";
-
-const ContentContainer = styled(Container)`
-  min-height: 900px;
-  margin-top: 50px;
-`;
-
-const HorizontalLine = styled.hr`
-  padding: 0 16px, 
-  width: 100%;
-`;
+import { HrLine } from "@/components/common";
+import BannerComponent from "@/components/banner";
+import { CustomInput } from "@/components/form-elements";
 
 export default function Community() {
   const items = Array.from({ length: 20 }, (_, index) => (
@@ -34,7 +26,7 @@ export default function Community() {
 
   return (
     <>
-      <ContentContainer>
+      <Container>
         <FlexBox $wrap="wrap" $direction="column" $gap={20} $width="100%">
           <StyledTitle level={3} margin="0" fontWeight={700}>
             Artist Community
@@ -43,6 +35,10 @@ export default function Community() {
           <StyledTitle level={1} margin="0" fontWeight={700}>
             A Community of 3D Assets by <br /> Artists for Artists!
           </StyledTitle>
+
+          <CustomInput placeholder="Search by Model or Artist name" 
+          prefix={<MdSearch size={24} />}
+          />
 
           <FlexBox $direction="row" $gap={20}>
             <PrimaryButton
@@ -55,14 +51,14 @@ export default function Community() {
             <PrimaryButton
               icon={<MdPersonOutline size={18} />}
               iconPosition="start"
-              borderColor="grey"
+              $borderColor="grey"
             >
               Following
             </PrimaryButton>
             <PrimaryButton
               icon={<MdOutlineBolt size={18} />}
               iconPosition="start"
-              borderColor="grey"
+              $borderColor="grey"
             >
               New
             </PrimaryButton>
@@ -70,7 +66,7 @@ export default function Community() {
             <PrimaryButton
               icon={<MdOutlineFileDownload size={18} />}
               iconPosition="start"
-              borderColor="grey"
+              $borderColor="grey"
             >
               Most Downloaded
             </PrimaryButton>
@@ -78,7 +74,7 @@ export default function Community() {
             <PrimaryButton
               icon={<MdOutlineAddShoppingCart size={18} />}
               iconPosition="start"
-              borderColor="grey"
+              $borderColor="grey"
             >
               On Sale
             </PrimaryButton>
@@ -86,32 +82,33 @@ export default function Community() {
             <PrimaryButton
               icon={<MdMood size={18} />}
               iconPosition="start"
-              borderColor="grey"
+              $borderColor="grey"
             >
               Free
             </PrimaryButton>
           </FlexBox>
-          {/* <PrimaryInput width="648px" height="61px" /> */}
-          <HorizontalLine />
-          <Container className="mt-5">
-            <FlexBox $wrap="wrap" $gap={20} $width="100%">
-              {firstTwoCards.map((card) => card)}
-              {/* <BannerComponent /> */}
-              {remainingCards.map((card) => card)}
-            </FlexBox>
-
-            <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
-              <PrimaryButton
-                icon={<MdArrowDownward size={18} />}
-                iconPosition="end"
-                className="mt-5"
-              >
-                Load More
-              </PrimaryButton>
-            </FlexBox>
-          </Container>
         </FlexBox>
-      </ContentContainer>
+      </Container>
+
+      <HrLine />
+
+      <Container className="mt-5">
+        <FlexBox $wrap="wrap" $gap={20} $width="100%">
+          {firstTwoCards.map((card) => card)}
+          <BannerComponent />
+          {remainingCards.map((card) => card)}
+        </FlexBox>
+
+        <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
+          <PrimaryButton
+            icon={<MdArrowDownward size={18} />}
+            iconPosition="end"
+            className="mt-5"
+          >
+            Load More
+          </PrimaryButton>
+        </FlexBox>
+      </Container>
     </>
   );
 }

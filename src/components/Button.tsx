@@ -2,8 +2,8 @@
 import { Button } from "antd";
 import styled from "styled-components";
 
-const getColor = (borderColor?: string): string => {
-  switch (borderColor) {
+const getColor = ($borderColor?: string): string => {
+  switch ($borderColor) {
     case "white":
       return "#ffffff";
     case "grey":
@@ -15,8 +15,8 @@ const getColor = (borderColor?: string): string => {
   }
 };
 
-const BaseButton = styled(Button).attrs<{ borderColor?: string }>((props) => ({
-  borderColor: props.borderColor,
+const BaseButton = styled(Button).attrs<{ $borderColor?: string }>((props) => ({
+  $borderColor: props.$borderColor,
 }))`
   padding-top: 27px !important;
   padding-bottom: 27px !important;
@@ -38,7 +38,7 @@ const BaseButton = styled(Button).attrs<{ borderColor?: string }>((props) => ({
     padding-right: 28px !important;
     border-radius: ${({ theme }) => theme.token.borderRadius}px !important;
   }
-  border: 1px solid ${(props) => getColor(props.borderColor)};
+  border: 1px solid ${(props) => getColor(props.$borderColor)};
 `;
 
 export const PrimaryButton = styled(BaseButton)``;

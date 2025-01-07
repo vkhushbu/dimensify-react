@@ -81,7 +81,7 @@ const Login: React.FC<unknown> = () => {
             control={control}
             name="email"
             label="Email Address"
-            placeholder="hello@example.c"
+            placeholder="hello@example.com"
             errors={errors.email}
           />
 
@@ -99,7 +99,7 @@ const Login: React.FC<unknown> = () => {
               placeholder=""
               errors={errors.password}
             />
-            <PrimaryButton type="link" borderColor="white">
+            <PrimaryButton type="link">
               Forgot Password
             </PrimaryButton>
           </FlexBox>

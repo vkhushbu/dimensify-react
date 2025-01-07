@@ -16,6 +16,7 @@ const BgContainer = styled.div`
   background-size: contain;
   background-repeat: no-repeat;
   background-position: right;
+  margin-top: -80px;
 `;
 
 const ContentContainer = styled(Container)`

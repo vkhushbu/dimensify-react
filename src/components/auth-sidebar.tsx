@@ -2,8 +2,8 @@
 
 import { Drawer } from "antd";
 import { StyledParagraph } from "./typography";
-import { FlexBox } from "./flexBox";
-import { PrimaryButton } from "./Button";
+import { FlexBox } from "./flexbox";
+import { PrimaryButton } from "./button";
 import { MdArrowForward, MdFacebook, MdPhoneIphone } from "react-icons/md";
 import Login from "@/page-components/login";
 interface AuthSidebarProps {
