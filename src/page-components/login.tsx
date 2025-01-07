@@ -85,14 +85,24 @@ const Login: React.FC<unknown> = () => {
             errors={errors.email}
           />
 
-          <FormTextFormField<LoginFormValues>
-            control={control}
-            name="password"
-            label="Password"
-            type="password"
-            placeholder=""
-            errors={errors.password}
-          />
+          <FlexBox
+            $direction="row"
+            $gap={10}
+            $justify="space-between"
+            $align="baseline"
+          >
+            <FormTextFormField<LoginFormValues>
+              control={control}
+              name="password"
+              label="Password"
+              type="password"
+              placeholder=""
+              errors={errors.password}
+            />
+            <PrimaryButton type="link" borderColor="white">
+              Forgot Password
+            </PrimaryButton>
+          </FlexBox>
 
           <PrimaryButton
             htmlType="submit"
