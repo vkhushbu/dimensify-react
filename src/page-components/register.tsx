@@ -11,7 +11,7 @@ import {
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { MdArrowForward } from "react-icons/md";
-import { FormTextFormField } from "@/components/formElements";
+import { FormTextFormField } from "@/components/form-elements";
 import { register } from "@/services";
 
 type RegisterFormValues = {

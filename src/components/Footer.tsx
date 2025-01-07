@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { StyledParagraph } from "./typography";
 import { Container } from "./container";
 import Image from "next/image";
-import { FlexBox } from "./flexBox";
+import { FlexBox } from "./flexbox";
 import Link from "next/link";
 
 const FooterContainer = styled.footer`

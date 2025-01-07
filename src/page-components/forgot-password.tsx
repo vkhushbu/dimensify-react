@@ -10,7 +10,7 @@ import {
   StyledTitle,
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { FormTextFormField } from "@/components/formElements";
+import { FormTextFormField } from "@/components/form-elements";
 import { MdArrowForward } from "react-icons/md";
 import { forgotPassword } from "@/services";
 

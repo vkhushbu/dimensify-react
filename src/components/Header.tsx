@@ -1,8 +1,8 @@
 import { Layout, Menu } from "antd";
 import styled from "styled-components";
-import { PrimaryButton } from "./Button";
+import { PrimaryButton } from "./button";
 import { MdArrowForward } from "react-icons/md";
-import { FlexBox } from "./flexBox";
+import { FlexBox } from "./flexbox";
 import Image from "next/image";
 import { Container } from "./container";
 import Link from "next/link";
