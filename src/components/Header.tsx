@@ -12,6 +12,7 @@ import LoginSidebar from "@/components/auth-sidebar";
 const AppHeader = Layout.Header;
 
 const CustomAppHeader = styled(AppHeader)`
+  position: absolute;
   background-color: transparent;
   padding: 0px;
   top: 24px;
@@ -19,10 +20,10 @@ const CustomAppHeader = styled(AppHeader)`
   right: 0;
   margin: 0 auto;
   width: calc(100% - 40px);
-  max-width: 1440px;
+  max-width: 1200px;
 
-  @media (min-width: 1440px) {
-    width: 1440px;
+  @media (min-width: 1200px) {
+    width: 1200px;
   }
 `;
 
