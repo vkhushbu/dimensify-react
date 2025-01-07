@@ -42,6 +42,7 @@ const BannerComponent = () => {
             <PrimaryButton
               icon={<MdArrowForward size={18} />}
               iconPosition="end"
+              $borderColor="white"
             >
               Generate Now
             </PrimaryButton>

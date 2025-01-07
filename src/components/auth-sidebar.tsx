@@ -43,7 +43,7 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
       </FlexBox>
       <FlexBox $direction="row">
         <StyledParagraph align="center">Don’t have an Account?</StyledParagraph>
-        <PrimaryButton type="link" borderColor="white">
+        <PrimaryButton type="link" $borderColor="white">
           Forgot Password
         </PrimaryButton>
       </FlexBox>

@@ -36,9 +36,12 @@ export default function Community() {
             A Community of 3D Assets by <br /> Artists for Artists!
           </StyledTitle>
 
-          <CustomInput placeholder="Search by Model or Artist name" 
-          prefix={<MdSearch size={24} />}
-          />
+          <FlexBox $width={648}>
+            <CustomInput
+              placeholder="Search by Model or Artist name"
+              prefix={<MdSearch size={24} />}
+            />
+          </FlexBox>
 
           <FlexBox $direction="row" $gap={20}>
             <PrimaryButton
