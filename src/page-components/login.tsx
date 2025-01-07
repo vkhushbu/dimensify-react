@@ -11,7 +11,7 @@ import {
   StyledParagraph,
   StyledTitle,
 } from "@/components";
-import { FormTextFormField } from "@/components/formElements";
+import { FormTextFormField } from "@/components/form-elements";
 import { MdArrowForward } from "react-icons/md";
 
 type LoginFormValues = {
