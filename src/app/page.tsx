@@ -9,7 +9,6 @@ import {
 } from "@/components";
 import CardComponent from "@/components/card";
 import RightArrow from "@/icons/right-arrow";
-import { MdArrowForward } from "react-icons/md";
 import styled from "styled-components";
 
 const BgContainer = styled.div`
@@ -79,17 +78,12 @@ export default function Home() {
             </StyledParagraph>
 
             <FlexBox $direction="row" $gap={20}>
-              <PrimaryButton
-                icon={<RightArrow />}
-                iconPosition="end"
-              >
+              <PrimaryButton iconPosition="end">
+                <RightArrow />
                 Generate Now
               </PrimaryButton>
-              <PrimaryButton
-                icon={<RightArrow />}
-                iconPosition="end"
-                type="primary"
-              >
+              <PrimaryButton iconPosition="end" type="primary">
+                <RightArrow />
                 Explore 3D Library
               </PrimaryButton>
             </FlexBox>
@@ -115,15 +109,9 @@ export default function Home() {
           {items}
         </FlexBox>
 
-        
-
         <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
-          <PrimaryButton
-            icon={<MdArrowForward size={18} />}
-            iconPosition="end"
-            type="primary"
-            className="mt-5"
-          >
+          <PrimaryButton iconPosition="end" type="primary" className="mt-5">
+            <RightArrow />
             Explore 3D Model Library
           </PrimaryButton>
         </FlexBox>

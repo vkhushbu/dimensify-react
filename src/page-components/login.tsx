@@ -5,14 +5,10 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { login } from "@/services";
-import {
-  FlexBox,
-  StyledParagraph,
-  StyledTitle,
-} from "@/components";
+import { FlexBox, StyledParagraph, StyledTitle } from "@/components";
 import { PrimaryButton, LinkButton } from "@/components/button";
 import { FormTextFormField } from "@/components/form-elements";
-import { MdArrowForward } from "react-icons/md";
+import RightArrow from "@/icons/right-arrow";
 
 type LoginFormValues = {
   email: string;
@@ -99,18 +95,16 @@ const Login: React.FC<unknown> = () => {
               placeholder=""
               errors={errors.password}
             />
-            <LinkButton type="link">
-              Forgot Password
-            </LinkButton>
+            <LinkButton type="link">Forgot Password</LinkButton>
           </FlexBox>
 
           <PrimaryButton
             htmlType="submit"
             size="large"
-            icon={<MdArrowForward size={18} />}
             iconPosition="end"
             type="primary"
           >
+            <RightArrow />
             Submit
           </PrimaryButton>
         </FlexBox>

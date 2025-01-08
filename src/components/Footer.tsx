@@ -5,6 +5,9 @@ import { Container } from "./container";
 import Image from "next/image";
 import { FlexBox } from "./flexbox";
 import Link from "next/link";
+import Facebook from "@/icons/facebook";
+import Instagram from "@/icons/instagram";
+import Twitter from "@/icons/twitter";
 
 const FooterContainer = styled.footer`
   padding: 32px 0px;
@@ -23,7 +26,7 @@ const CustomLink = styled(Link)`
 const CopyRight = styled(StyledParagraph)`
   padding-top: 32px;
   border-top: 1px solid #96969624;
-`
+`;
 
 const Footer: React.FC = () => {
   return (
@@ -38,17 +41,10 @@ const Footer: React.FC = () => {
           />
 
           <FlexBox $gap={20}>
-            <CustomLink href="/">
-              Home
-            </CustomLink>
-            <CustomLink href="/">
-              Community
-            </CustomLink>
-            <CustomLink href="/">
-              About Us
-            </CustomLink>
+            <CustomLink href="/">Home</CustomLink>
+            <CustomLink href="/">Community</CustomLink>
+            <CustomLink href="/">About Us</CustomLink>
           </FlexBox>
-
         </FlexBox>
 
         <FlexBox $justify="space-between" $align="center">
@@ -56,20 +52,10 @@ const Footer: React.FC = () => {
             Create breathtaking 3D assets effortlessly using AI
           </StyledParagraph>
 
-          <FlexBox $gap={8}>
-            <Image src="/images/x.svg" height={20} width={20} alt="Twitter" />
-            <Image
-              src="/images/facebook.svg"
-              height={20}
-              width={20}
-              alt="Facebook"
-            />
-            <Image
-              src="/images/instagram.svg"
-              height={20}
-              width={20}
-              alt="Instgram"
-            />
+          <FlexBox $gap={20} $direction="row">
+            <Instagram width={20} height={20} />
+            <Facebook width={10} height={18} />
+            <Twitter width={20} height={20} />
           </FlexBox>
         </FlexBox>
 

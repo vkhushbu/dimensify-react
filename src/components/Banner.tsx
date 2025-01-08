@@ -3,9 +3,9 @@
 import React from "react";
 import styled from "styled-components";
 import { PrimaryButton } from "./button";
-import { MdArrowForward } from "react-icons/md";
 import { FlexBox } from "./flexbox";
 import { StyledParagraph, StyledTitle } from "./typography";
+import RightArrow from "@/icons/right-arrow";
 
 const Card = styled.div`
   width: 590px;
@@ -40,10 +40,10 @@ const BannerComponent = () => {
 
           <FlexBox $direction="row">
             <PrimaryButton
-              icon={<MdArrowForward size={18} />}
               iconPosition="end"
               $borderColor="white"
             >
+              <RightArrow />
               Generate Now
             </PrimaryButton>
           </FlexBox>

@@ -10,9 +10,9 @@ import {
   StyledTitle,
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { MdArrowForward } from "react-icons/md";
 import { FormTextFormField } from "@/components/form-elements";
 import { register } from "@/services";
+import RightArrow from "@/icons/right-arrow";
 
 type RegisterFormValues = {
   email: string;
@@ -111,10 +111,10 @@ const Register: React.FC<unknown> = () => {
           <PrimaryButton
             htmlType="submit"
             size="large"
-            icon={<MdArrowForward size={18} />}
             iconPosition="end"
             type="primary"
           >
+            <RightArrow />
             Sign Up
           </PrimaryButton>
         </FlexBox>

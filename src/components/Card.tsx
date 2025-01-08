@@ -1,10 +1,8 @@
 import React from "react";
 import styled from "styled-components";
-import {
-  MdFavoriteBorder,
-  MdOutlinePaid,
-  MdOutlineBookmarkAdd,
-} from "react-icons/md";
+import BookMark from "@/icons/book-mark";
+import Paid from "@/icons/paid";
+import Favorite from "@/icons/favorite";
 
 const Card = styled.div`
   width: 285px;
@@ -98,12 +96,12 @@ const CardComponent = () => {
   return (
     <Card>
       <PriceTag>
-        <MdOutlinePaid size={16} />
+        <Paid />
         10
       </PriceTag>
 
       <SaveIcon>
-        <MdOutlineBookmarkAdd size={16} />
+        <BookMark />
       </SaveIcon>
 
       <CardImage>
@@ -116,7 +114,7 @@ const CardComponent = () => {
           <Name>John Doe</Name>
         </ProfileSection>
         <Likes>
-          <MdFavoriteBorder size={16} />
+          <Favorite height={17} width={20} />
           243
         </Likes>
       </CardFooter>

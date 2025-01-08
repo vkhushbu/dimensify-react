@@ -2,10 +2,12 @@
 
 import { Drawer } from "antd";
 import { StyledParagraph } from "./typography";
-import { FlexBox } from "./flexbox";
 import { PrimaryButton } from "./button";
-import { MdArrowForward, MdFacebook, MdPhoneIphone } from "react-icons/md";
 import Login from "@/page-components/login";
+import Facebook from "@/icons/facebook";
+import Apple from "@/icons/apple";
+import GoogleLogo from "@/icons/google";
+import { FlexBox } from "./flexbox";
 interface AuthSidebarProps {
   open: boolean;
   onClose: () => void;
@@ -25,19 +27,16 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
         <Login />
 
         <FlexBox $direction="row" $gap={10} className="mt-3">
-          <PrimaryButton
-            icon={<MdArrowForward size={18} />}
-            iconPosition="start"
-          >
+          <PrimaryButton iconPosition="start">
+            <GoogleLogo width={16} height={16} />
             Google
           </PrimaryButton>
-          <PrimaryButton
-            icon={<MdPhoneIphone size={18} />}
-            iconPosition="start"
-          >
+          <PrimaryButton iconPosition="start">
+            <Apple width={18} height={18} />
             Apple
           </PrimaryButton>
-          <PrimaryButton icon={<MdFacebook size={18} />} iconPosition="start">
+          <PrimaryButton iconPosition="start">
+            <Facebook width={16} height={16} />
             Facebook
           </PrimaryButton>
         </FlexBox>

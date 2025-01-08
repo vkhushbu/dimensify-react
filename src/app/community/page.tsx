@@ -1,20 +1,18 @@
 "use client";
 
 import { Container, FlexBox, StyledTitle, PrimaryButton } from "@/components";
-import {
-  MdOutlineAddShoppingCart,
-  MdOutlineBolt,
-  MdOutlineFileDownload,
-  MdPersonOutline,
-  MdTrendingUp,
-  MdMood,
-  MdArrowDownward,
-  MdSearch,
-} from "react-icons/md";
 import CardComponent from "@/components/card";
 import { HrLine } from "@/components/common";
 import BannerComponent from "@/components/banner";
 import { CustomInput } from "@/components/form-elements";
+import Vector from "@/icons/vector";
+import Trending from "@/icons/trending";
+import Person from "@/icons/person";
+import Mood from "@/icons/mood";
+import Shopping from "@/icons/shopping";
+import Download from "@/icons/download";
+import Bolt from "@/icons/bolt";
+import DownArrow from "@/icons/down-arrow";
 
 export default function Community() {
   const items = Array.from({ length: 20 }, (_, index) => (
@@ -39,54 +37,38 @@ export default function Community() {
           <FlexBox $width={648}>
             <CustomInput
               placeholder="Search by Model or Artist name"
-              prefix={<MdSearch size={24} />}
+              prefix={<Vector height={24} width={24} />}
             />
           </FlexBox>
 
           <FlexBox $direction="row" $gap={20}>
-            <PrimaryButton
-              icon={<MdTrendingUp size={18} />}
-              iconPosition="start"
-              type="primary"
-            >
+            <PrimaryButton iconPosition="start" type="primary">
+              <Trending width={19} height={11} />
               Trending
             </PrimaryButton>
-            <PrimaryButton
-              icon={<MdPersonOutline size={18} />}
-              iconPosition="start"
-              $borderColor="grey"
-            >
+
+            <PrimaryButton iconPosition="start" $borderColor="grey">
+              <Person width={15} height={16} />
               Following
             </PrimaryButton>
-            <PrimaryButton
-              icon={<MdOutlineBolt size={18} />}
-              iconPosition="start"
-              $borderColor="grey"
-            >
+
+            <PrimaryButton iconPosition="start" $borderColor="grey">
+              <Bolt width={13} height={18} />
               New
             </PrimaryButton>
 
-            <PrimaryButton
-              icon={<MdOutlineFileDownload size={18} />}
-              iconPosition="start"
-              $borderColor="grey"
-            >
+            <PrimaryButton iconPosition="start" $borderColor="grey">
+              <Download width={15} height={15} />
               Most Downloaded
             </PrimaryButton>
 
-            <PrimaryButton
-              icon={<MdOutlineAddShoppingCart size={18} />}
-              iconPosition="start"
-              $borderColor="grey"
-            >
+            <PrimaryButton iconPosition="start" $borderColor="grey">
+              <Shopping width={19} height={19} />
               On Sale
             </PrimaryButton>
 
-            <PrimaryButton
-              icon={<MdMood size={18} />}
-              iconPosition="start"
-              $borderColor="grey"
-            >
+            <PrimaryButton iconPosition="start" $borderColor="grey">
+              <Mood width={19} height={19} />
               Free
             </PrimaryButton>
           </FlexBox>
@@ -103,11 +85,8 @@ export default function Community() {
         </FlexBox>
 
         <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
-          <PrimaryButton
-            icon={<MdArrowDownward size={18} />}
-            iconPosition="end"
-            className="mt-5"
-          >
+          <PrimaryButton iconPosition="end" className="mt-5">
+            <DownArrow width={18} height={18} />
             Load More
           </PrimaryButton>
         </FlexBox>

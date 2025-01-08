@@ -1,7 +1,7 @@
-const RightArrowSvg = () => (
+const RightArrowSvg = ({ height = 18, width = 18 }) => (
   <svg
-    width="18"
-    height="18"
+    width={width}
+    height={height}
     viewBox="0 0 18 18"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
@@ -23,6 +23,8 @@ const RightArrowSvg = () => (
   </svg>
 );
 
-const RightArrow = () => <RightArrowSvg />;
+const RightArrow = ({ height = 18, width = 18 }) => (
+  <RightArrowSvg height={height || 18} width={width || 18} />
+);
 
 export default RightArrow;

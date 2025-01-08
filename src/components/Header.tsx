@@ -1,13 +1,13 @@
 import { Layout, Menu } from "antd";
 import styled from "styled-components";
 import { PrimaryButton } from "./button";
-import { MdArrowForward } from "react-icons/md";
-import { FlexBox } from "./flexbox";
 import Image from "next/image";
 import { Container } from "./container";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import LoginSidebar from "@/components/auth-sidebar";
+import RightArrow from "@/icons/right-arrow";
+import { FlexBox } from "./flexbox";
 
 const AppHeader = Layout.Header;
 
@@ -79,12 +79,8 @@ const Header: React.FC = () => {
             />
           </FlexBox>
 
-          <PrimaryButton
-            size="small"
-            icon={<MdArrowForward size={18} />}
-            iconPosition="end"
-            onClick={openDrawer}
-          >
+          <PrimaryButton size="small" iconPosition="end" onClick={openDrawer}>
+            <RightArrow />
             Login
           </PrimaryButton>
         </FlexBox>

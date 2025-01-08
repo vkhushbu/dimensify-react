@@ -11,8 +11,8 @@ import {
 } from "@/components";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { FormTextFormField } from "@/components/form-elements";
-import { MdArrowForward } from "react-icons/md";
 import { forgotPassword } from "@/services";
+import RightArrow from "@/icons/right-arrow";
 
 type ForgotPasswordFormValues = {
   email: string;
@@ -81,10 +81,10 @@ const ForgotPassword: React.FC<unknown> = () => {
           <PrimaryButton
             htmlType="submit"
             size="large"
-            icon={<MdArrowForward size={18} />}
             iconPosition="end"
             type="primary"
           >
+            <RightArrow />
             Request Password Reset
           </PrimaryButton>
         </FlexBox>
