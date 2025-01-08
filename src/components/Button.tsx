@@ -42,3 +42,16 @@ const BaseButton = styled(Button).attrs<{ $borderColor?: string }>((props) => ({
 `;
 
 export const PrimaryButton = styled(BaseButton)``;
+
+export const LinkButton = styled(BaseButton)`
+  padding: 0 !important;
+  font-size: 12px;
+  font-family: Inter;
+  font-weight: 500;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  box-shadow: none;
+  // color: ${(props) => getColor(props.$borderColor)};
+  color: #4A36E8;
+`;

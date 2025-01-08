@@ -7,10 +7,10 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { login } from "@/services";
 import {
   FlexBox,
-  PrimaryButton,
   StyledParagraph,
   StyledTitle,
 } from "@/components";
+import { PrimaryButton, LinkButton } from "@/components/Button";
 import { FormTextFormField } from "@/components/form-elements";
 import { MdArrowForward } from "react-icons/md";
 
@@ -99,9 +99,9 @@ const Login: React.FC<unknown> = () => {
               placeholder=""
               errors={errors.password}
             />
-            <PrimaryButton type="link">
+            <LinkButton type="link">
               Forgot Password
-            </PrimaryButton>
+            </LinkButton>
           </FlexBox>
 
           <PrimaryButton
