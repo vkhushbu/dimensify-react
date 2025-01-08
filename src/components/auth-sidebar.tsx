@@ -19,6 +19,7 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
       width={521}
       open={open}
       onClose={onClose}
+      closable={false}
     >
       <FlexBox $direction="column" $gap={10} className="mt-3">
         <Login />

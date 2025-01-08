@@ -43,15 +43,17 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
   level: props.level || 1,
 }))<StyledTitleProps>`
   font-size: ${(props) =>
-    props.level === 1
-      ? "72px !important"
-      : props.level === 2
-      ? "48px !important"
-      : props.level === 3
-      ? "24px !important"
-      : props.level === 4
-      ? "20px !important"
-      : "16px !important"};
+  props.level === 1
+    ? "72px !important"
+    : props.level === 2
+    ? "48px !important"
+    : props.level === 3
+    ? "32px !important"
+    : props.level === 4
+    ? "24px !important"
+    : props.level === 5
+    ? "20px !important"
+    : "16px !important"};
   color: ${(props) => props.color || "#181818"} !important;
   line-height: 1.2;
   font-weight: ${(props) => (props.fontWeight !== undefined ? props.fontWeight : 600)} !important;
