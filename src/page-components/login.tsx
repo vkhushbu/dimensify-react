@@ -10,7 +10,7 @@ import {
   StyledParagraph,
   StyledTitle,
 } from "@/components";
-import { PrimaryButton, LinkButton } from "@/components/Button";
+import { PrimaryButton, LinkButton } from "@/components/button";
 import { FormTextFormField } from "@/components/form-elements";
 import { MdArrowForward } from "react-icons/md";
 
