@@ -5,6 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
   FlexBox,
+  LinkButton,
   PrimaryButton,
   StyledParagraph,
   StyledTitle,
@@ -83,12 +84,22 @@ const ForgotPassword: React.FC<unknown> = () => {
             size="large"
             iconPosition="end"
             type="primary"
+            icon={<RightArrow />}
           >
-            <RightArrow />
             Request Password Reset
           </PrimaryButton>
         </FlexBox>
       </form>
+
+      <LinkButton
+        className="mt-3"
+        block
+        type="link"
+        $borderColor="white"
+        $padding={"0px 0px 0px 10px"}
+      >
+        Login Here
+      </LinkButton>
     </>
   );
 };

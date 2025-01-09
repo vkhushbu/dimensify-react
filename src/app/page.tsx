@@ -78,12 +78,14 @@ export default function Home() {
             </StyledParagraph>
 
             <FlexBox $direction="row" $gap={20}>
-              <PrimaryButton iconPosition="end">
-                <RightArrow />
+              <PrimaryButton iconPosition="end" icon={<RightArrow />}>
                 Generate Now
               </PrimaryButton>
-              <PrimaryButton iconPosition="end" type="primary">
-                <RightArrow />
+              <PrimaryButton
+                iconPosition="end"
+                type="primary"
+                icon={<RightArrow />}
+              >
                 Explore 3D Library
               </PrimaryButton>
             </FlexBox>
@@ -110,8 +112,12 @@ export default function Home() {
         </FlexBox>
 
         <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
-          <PrimaryButton iconPosition="end" type="primary" className="mt-5">
-            <RightArrow />
+          <PrimaryButton
+            iconPosition="end"
+            type="primary"
+            className="mt-5"
+            icon={<RightArrow />}
+          >
             Explore 3D Model Library
           </PrimaryButton>
         </FlexBox>

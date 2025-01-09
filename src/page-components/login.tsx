@@ -9,6 +9,8 @@ import { FlexBox, StyledParagraph, StyledTitle } from "@/components";
 import { PrimaryButton, LinkButton } from "@/components/button";
 import { FormTextFormField } from "@/components/form-elements";
 import RightArrow from "@/icons/right-arrow";
+import GoogleLogo from "@/icons/google";
+import { DividerLine } from "@/components/divider";
 
 type LoginFormValues = {
   email: string;
@@ -69,10 +71,8 @@ const Login: React.FC<unknown> = () => {
         <StyledParagraph className="m-0">
           Welcome back. Enter your credentials to access your account
         </StyledParagraph>
-      </FlexBox>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <FlexBox $direction="column" $gap={10}>
+        <form className="mt-2" onSubmit={handleSubmit(onSubmit)}>
           <FormTextFormField<LoginFormValues>
             control={control}
             name="email"
@@ -101,14 +101,47 @@ const Login: React.FC<unknown> = () => {
           <PrimaryButton
             htmlType="submit"
             size="large"
+            block
             iconPosition="end"
             type="primary"
+            icon={<RightArrow />}
           >
-            <RightArrow />
             Submit
           </PrimaryButton>
-        </FlexBox>
-      </form>
+
+          <div className="mt-3">
+            <DividerLine variant="solid">or sign up with</DividerLine>
+          </div>
+
+          <PrimaryButton
+            block
+            $borderColor="grey"
+            iconPosition="start"
+            icon={<GoogleLogo width={16} height={16} />}
+          >
+            Google
+          </PrimaryButton>
+
+          <FlexBox
+            $direction="row"
+            className="mt-3"
+            $justify="center"
+            $align="center"
+          >
+            <StyledParagraph align="center" $fontSize={"14px"}>
+              Don’t have an Account?
+            </StyledParagraph>
+
+            <LinkButton
+              type="link"
+              $borderColor="white"
+              $padding={"0px 0px 0px 10px"}
+            >
+              Forgot Password
+            </LinkButton>
+          </FlexBox>
+        </form>
+      </FlexBox>
     </>
   );
 };

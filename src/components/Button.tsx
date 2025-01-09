@@ -15,6 +15,10 @@ const getColor = ($borderColor?: string): string => {
   }
 };
 
+interface PaddingProps {
+  $padding?: string | number;
+}
+
 const BaseButton = styled(Button).attrs<{ $borderColor?: string }>((props) => ({
   $borderColor: props.$borderColor,
 }))`
@@ -43,15 +47,17 @@ const BaseButton = styled(Button).attrs<{ $borderColor?: string }>((props) => ({
 
 export const PrimaryButton = styled(BaseButton)``;
 
-export const LinkButton = styled(BaseButton)`
-  padding: 0 !important;
-  font-size: 12px;
+export const LinkButton = styled(BaseButton)<PaddingProps>`
+  padding: ${({ $padding }) => ($padding ? `${$padding}` : "0")} !important;
+  font-size: 14px;
   font-family: Inter;
   font-weight: 500;
   text-decoration: underline;
   background: none;
   border: none;
   box-shadow: none;
-  // color: ${(props) => getColor(props.$borderColor)};
-  color: #4A36E8;
+  line-height: 16.94px;
+  color: #4a36e8;
 `;
+
+export const RoundButton = styled(Button)``;

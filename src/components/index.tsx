@@ -7,3 +7,4 @@ export * from "./container";
 export * from "./card";
 export * from "./auth-sidebar";
 export * from "./button";
+export * from "./divider";

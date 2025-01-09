@@ -12,6 +12,15 @@ import { Dayjs } from "dayjs";
 
 const { TextArea } = Input;
 
+interface CustomInputProps {
+  $color?: string;
+  $height?: string | number;
+  $width?: string | number;
+  $borderRadius?: string | number;
+  $fontSize?: string | number;
+  $fontWeight?: string | number;
+}
+
 // Styled Components
 export const InputWrapper = styled.div`
   margin-bottom: 24px;
@@ -25,26 +34,29 @@ const ErrorMessage = styled.div`
 `;
 
 const PasswordToggle = styled.div`
-  position: absolute;  
+  position: absolute;
   cursor: pointer;
-  top: 50%;
+  top: 53%;
   right: 10px;
   transform: translate(-50%, -50%);
 `;
 
-export const CustomInput = styled(Input)<{ borderRadius?: string }>`
+export const CustomInput = styled(Input)<CustomInputProps>`
   padding: 10px;
   position: relative;
-  border: 1px solid #dedede;
-  font-size: 16px;
+  border: 1.5px solid ${({ $color }) => $color || "#dedede"} !important;
+  font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
+  font-weight: ${({ $fontWeight }) => $fontWeight || 600};
+  color: ${({ $color }) => $color || "#181818"} !important;
   line-height: 25.6px;
   padding-left: 20px !important;
   padding-right: 20px !important;
   font-family: Inter;
-  font-weight: 600;
   box-shadow: none;
-  border-radius: ${(props) => props.borderRadius || "20px"};
-  height: 61px;
+  border-radius: ${({ $borderRadius }) =>
+    $borderRadius ? `${$borderRadius}px` : "10px"};
+  height: ${({ $height }) => ($height ? `${$height}px` : "50px")};
+  width: ${({ $width }) => ($width ? `${$width}px` : "100%")};
   width: 100%;
   .ant-input-prefix {
     margin-right: 10px;
@@ -56,7 +68,10 @@ export const CustomInput = styled(Input)<{ borderRadius?: string }>`
   }
 
   &::placeholder {
-    color: #bfbfbf;
+    font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "14px")};
+    font-weight: ${({ $fontWeight }) => $fontWeight || 400};
+    line-height: 16.94px;
+    color: ${({ $color }) => $color || "#181818"} !important;
   }
 `;
 
@@ -133,7 +148,11 @@ export const FormTextFormField = <TFieldValues extends FieldValues>({
             />
             {isPassword && (
               <PasswordToggle onClick={togglePasswordVisibility}>
-                {showPassword ? <MdVisibility size={18} /> : <MdVisibilityOff size={18} />}
+                {showPassword ? (
+                  <EyeShape width={20} height={20} />
+                ) : (
+                  <EyeSlashShape width={20} height={20} />
+                )}
               </PasswordToggle>
             )}
           </div>
@@ -293,7 +312,8 @@ export const FormDateField = <TFieldValues extends FieldValues>({
 
 import { Radio } from "antd";
 import { FlexBox } from "./flexbox";
-import { MdVisibility, MdVisibilityOff } from "react-icons/md";
+import EyeShape from "@/icons/eye-shape";
+import EyeSlashShape from "@/icons/eye-slash-shape";
 
 // Radio Field Props Interface
 interface RadioFieldProps<TFieldValues extends FieldValues> {

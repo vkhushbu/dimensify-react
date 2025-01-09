@@ -1,53 +1,54 @@
 "use client";
 
 import { Drawer } from "antd";
-import { StyledParagraph } from "./typography";
-import { PrimaryButton } from "./button";
-import Login from "@/page-components/login";
-import Facebook from "@/icons/facebook";
-import Apple from "@/icons/apple";
-import GoogleLogo from "@/icons/google";
-import { FlexBox } from "./flexbox";
+import { RoundButton } from "./button";
+import Close from "@/icons/close";
+import styled from "styled-components";
+import Register from "@/page-components/register";
 interface AuthSidebarProps {
   open: boolean;
   onClose: () => void;
 }
 
+interface CloseButtonProps {
+  $color?: string;
+}
+
+const CloseButtonContainer = styled(RoundButton)<CloseButtonProps>`
+  position: absolute;
+  left: -17px;
+  top: 19px;
+  background: ${({ $color }) => $color || "#ffffff"} !important;
+  border: 1.5px solid ${({ $color }) => $color || "#dedede"} !important;
+`;
+
+export const DrawerLayout = styled(Drawer)`
+  top: -1px;
+  left: 919px;
+  padding: 20px 30px 20px 30px;
+`;
+
 const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
   return (
-    <Drawer
-      title=""
-      placement="right"
-      width={521}
-      open={open}
-      onClose={onClose}
-      closable={false}
-    >
-      <FlexBox $direction="column" $gap={10} className="mt-3">
-        <Login />
-
-        <FlexBox $direction="row" $gap={10} className="mt-3">
-          <PrimaryButton iconPosition="start">
-            <GoogleLogo width={16} height={16} />
-            Google
-          </PrimaryButton>
-          <PrimaryButton iconPosition="start">
-            <Apple width={18} height={18} />
-            Apple
-          </PrimaryButton>
-          <PrimaryButton iconPosition="start">
-            <Facebook width={16} height={16} />
-            Facebook
-          </PrimaryButton>
-        </FlexBox>
-      </FlexBox>
-      <FlexBox $direction="row">
-        <StyledParagraph align="center">Don’t have an Account?</StyledParagraph>
-        <PrimaryButton type="link" $borderColor="white">
-          Forgot Password
-        </PrimaryButton>
-      </FlexBox>
-    </Drawer>
+    <>
+      <DrawerLayout
+        title=""
+        placement="right"
+        width={521}
+        open={open}
+        onClose={onClose}
+        closable={false}
+      >
+        <CloseButtonContainer
+          ghost
+          onClick={onClose}
+          shape="circle"
+          type="primary"
+          icon={<Close height={13} width={13} />}
+        />
+        <Register />
+      </DrawerLayout>
+    </>
   );
 };
 

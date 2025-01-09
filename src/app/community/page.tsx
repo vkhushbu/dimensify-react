@@ -42,33 +42,51 @@ export default function Community() {
           </FlexBox>
 
           <FlexBox $direction="row" $gap={20}>
-            <PrimaryButton iconPosition="start" type="primary">
-              <Trending width={19} height={11} />
+            <PrimaryButton
+              iconPosition="start"
+              type="primary"
+              icon={<Trending width={19} height={11} />}
+            >
               Trending
             </PrimaryButton>
 
-            <PrimaryButton iconPosition="start" $borderColor="grey">
-              <Person width={15} height={16} />
+            <PrimaryButton
+              iconPosition="start"
+              $borderColor="grey"
+              icon={<Person width={15} height={16} />}
+            >
               Following
             </PrimaryButton>
 
-            <PrimaryButton iconPosition="start" $borderColor="grey">
-              <Bolt width={13} height={18} />
+            <PrimaryButton
+              iconPosition="start"
+              $borderColor="grey"
+              icon={<Bolt width={13} height={18} />}
+            >
               New
             </PrimaryButton>
 
-            <PrimaryButton iconPosition="start" $borderColor="grey">
-              <Download width={15} height={15} />
+            <PrimaryButton
+              iconPosition="start"
+              $borderColor="grey"
+              icon={<Download width={15} height={15} />}
+            >
               Most Downloaded
             </PrimaryButton>
 
-            <PrimaryButton iconPosition="start" $borderColor="grey">
-              <Shopping width={19} height={19} />
+            <PrimaryButton
+              iconPosition="start"
+              $borderColor="grey"
+              icon={<Shopping width={19} height={19} />}
+            >
               On Sale
             </PrimaryButton>
 
-            <PrimaryButton iconPosition="start" $borderColor="grey">
-              <Mood width={19} height={19} />
+            <PrimaryButton
+              iconPosition="start"
+              $borderColor="grey"
+              icon={<Mood width={19} height={19} />}
+            >
               Free
             </PrimaryButton>
           </FlexBox>
@@ -85,8 +103,11 @@ export default function Community() {
         </FlexBox>
 
         <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
-          <PrimaryButton iconPosition="end" className="mt-5">
-            <DownArrow width={18} height={18} />
+          <PrimaryButton
+            iconPosition="end"
+            className="mt-5"
+            icon={<DownArrow width={18} height={18} />}
+          >
             Load More
           </PrimaryButton>
         </FlexBox>

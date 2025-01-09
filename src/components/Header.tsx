@@ -79,8 +79,12 @@ const Header: React.FC = () => {
             />
           </FlexBox>
 
-          <PrimaryButton size="small" iconPosition="end" onClick={openDrawer}>
-            <RightArrow />
+          <PrimaryButton
+            size="small"
+            iconPosition="end"
+            onClick={openDrawer}
+            icon={<RightArrow />}
+          >
             Login
           </PrimaryButton>
         </FlexBox>

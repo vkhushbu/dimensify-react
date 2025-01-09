@@ -42,8 +42,8 @@ const BannerComponent = () => {
             <PrimaryButton
               iconPosition="end"
               $borderColor="white"
+              icon={<RightArrow />}
             >
-              <RightArrow />
               Generate Now
             </PrimaryButton>
           </FlexBox>
