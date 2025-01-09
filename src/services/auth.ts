@@ -91,5 +91,38 @@ export const forgotPassword = async (
   }
 };
 
+/**
+ * Register function to create a new user.
+ * @param newPassword - User password
+ * @param confirmPassword - User confirmation password
+ * @returns Register response with token or error
+ */
 
+export type ChangePasswordResponse = {
+  success: boolean;
+  token?: string;
+  error?: string;
+};
+
+
+export const changePassword = async (
+  newPassword: string,
+  confirmPassword: string
+): Promise<ChangePasswordResponse> => {
+  if (newPassword !== confirmPassword) {
+    return { success: false, error: 'Passwords do not match' };
+  }
+
+  const url = `${API.CHANGE_PASSWORD}`;
+  try {
+    const response = await fetcher<{ token: string }>(url, 'POST', { newPassword });
+    console.log(response);
+    return { success: false, error: 'Invalid response from server' };
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return { success: false, error: error.message };
+    }
+    return { success: false, error: 'An unknown error occurred' };
+  }
+};
 

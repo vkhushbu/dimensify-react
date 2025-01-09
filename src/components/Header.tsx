@@ -15,11 +15,6 @@ const CustomAppHeader = styled(AppHeader)`
   background-color: transparent;
   padding: 0px;
   margin-top: 20px;
-  /* top: 24px;
-  left: 0;
-  right: 0;
-  margin: 0 auto; */
-  /* width: calc(100% - 40px); */
   max-width: 1200px;
 
   @media (min-width: 1200px) {

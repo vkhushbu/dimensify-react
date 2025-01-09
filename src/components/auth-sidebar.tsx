@@ -4,7 +4,7 @@ import { Drawer } from "antd";
 import { RoundButton } from "./button";
 import Close from "@/icons/close";
 import styled from "styled-components";
-import Register from "@/page-components/register";
+import Login from "@/page-components/login";
 interface AuthSidebarProps {
   open: boolean;
   onClose: () => void;
@@ -25,7 +25,7 @@ const CloseButtonContainer = styled(RoundButton)<CloseButtonProps>`
 export const DrawerLayout = styled(Drawer)`
   top: -1px;
   left: 919px;
-  padding: 20px 30px 20px 30px;
+  padding: 0px 30px;
 `;
 
 const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
@@ -46,7 +46,7 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
           type="primary"
           icon={<Close height={13} width={13} />}
         />
-        <Register />
+        <Login />
       </DrawerLayout>
     </>
   );
