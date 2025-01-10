@@ -19,6 +19,12 @@ type ForgotPasswordFormValues = {
   email: string;
 };
 
+interface ForgotPasswordProps {
+  showPage: (
+    page: "login" | "register" | "change-password" | "forgot-password"
+  ) => void;
+}
+
 const validationSchema = yup.object().shape({
   email: yup
     .string()
@@ -26,7 +32,7 @@ const validationSchema = yup.object().shape({
     .required("Email is required"),
 });
 
-const ForgotPassword: React.FC<unknown> = () => {
+const ForgotPassword: React.FC<ForgotPasswordProps> = ({ showPage }) => {
   const {
     control,
     handleSubmit,
@@ -97,6 +103,7 @@ const ForgotPassword: React.FC<unknown> = () => {
         type="link"
         $borderColor="white"
         $padding={"0px 0px 0px 10px"}
+        onClick={() => showPage("login")}
       >
         Login Here
       </LinkButton>

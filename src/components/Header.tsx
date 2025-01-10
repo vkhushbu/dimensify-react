@@ -5,8 +5,8 @@ import Image from "next/image";
 import { Container } from "./container";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import LoginSidebar from "@/components/auth-sidebar";
 import RightArrow from "@/icons/right-arrow";
+import AuthSidebar from "./auth-sidebar";
 import { FlexBox } from "./flexbox";
 
 const AppHeader = Layout.Header;
@@ -24,16 +24,22 @@ const CustomAppHeader = styled(AppHeader)`
 
 const Logo = styled(Image)``;
 
-const NavMenu = styled(Menu)`
+interface NavMenuProps {
+  $color?: string;
+  $fontSize?: string | number;
+  $fontWeight?: string | number;
+}
+
+const NavMenu = styled(Menu)<NavMenuProps>`
   border-bottom: none;
   font-family: var(--font-inter);
-  font-weight: 500;
-  font-size: 16px;
+  font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
+  font-weight: ${({ $fontWeight }) => $fontWeight || 500};
+  color: ${({ $color }) => $color || "#191E2A"} !important;
 `;
 
 const Header: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
-
   const openDrawer = () => {
     setDrawerVisible(true);
   };
@@ -49,6 +55,12 @@ const Header: React.FC = () => {
     };
   }, [drawerVisible]);
 
+  const items = [
+    { label: <Link href="/">Home</Link>, key: "home" },
+    { label: <Link href="/community">Community</Link>, key: "community" },
+    { label: "3D Generator", key: "3d-generator" },
+  ];
+
   return (
     <Container>
       <CustomAppHeader>
@@ -60,18 +72,14 @@ const Header: React.FC = () => {
               width={154}
               alt="Dimensify"
             />
+            {/* <div> */}
             <NavMenu
+              className="ant-layout-header"
               mode="horizontal"
               defaultSelectedKeys={["home"]}
-              items={[
-                { label: <Link href="/">Home</Link>, key: "home" },
-                {
-                  label: <Link href="/community">Community</Link>,
-                  key: "community",
-                },
-                { label: "3D Generator", key: "3d-generator" },
-              ]}
+              items={items}
             />
+            {/* </div> */}
           </FlexBox>
 
           <PrimaryButton
@@ -84,7 +92,7 @@ const Header: React.FC = () => {
           </PrimaryButton>
         </FlexBox>
       </CustomAppHeader>
-      <LoginSidebar open={drawerVisible} onClose={closeDrawer} />
+      <AuthSidebar open={drawerVisible} onClose={closeDrawer} />
     </Container>
   );
 };

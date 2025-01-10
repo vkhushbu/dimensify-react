@@ -5,6 +5,11 @@ import { RoundButton } from "./button";
 import Close from "@/icons/close";
 import styled from "styled-components";
 import Login from "@/page-components/login";
+import Register from "@/page-components/register";
+import ChangePassword from "@/page-components/change-password";
+import ForgotPassword from "@/page-components/forgot-password";
+import { useState } from "react";
+
 interface AuthSidebarProps {
   open: boolean;
   onClose: () => void;
@@ -29,6 +34,16 @@ export const DrawerLayout = styled(Drawer)`
 `;
 
 const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
+  const [currentPage, setCurrentPage] = useState<
+    "login" | "register" | "change-password" | "forgot-password"
+  >("login");
+
+  const showPage = (
+    page: "login" | "register" | "change-password" | "forgot-password"
+  ) => {
+    setCurrentPage(page);
+  };
+
   return (
     <>
       <DrawerLayout
@@ -46,7 +61,14 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
           type="primary"
           icon={<Close height={13} width={13} />}
         />
-        <Login />
+        {currentPage === "login" && <Login showPage={showPage} />}
+        {currentPage === "register" && <Register showPage={showPage} />}
+        {currentPage === "change-password" && (
+          <ChangePassword showPage={showPage} />
+        )}
+        {currentPage === "forgot-password" && (
+          <ForgotPassword showPage={showPage} />
+        )}
       </DrawerLayout>
     </>
   );

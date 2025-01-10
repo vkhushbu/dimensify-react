@@ -23,6 +23,12 @@ type RegisterFormValues = {
   confirmPassword: string;
 };
 
+interface RegisterProps {
+  showPage: (
+    page: "login" | "register" | "change-password" | "forgot-password"
+  ) => void;
+}
+
 const validationSchema = yup.object().shape({
   email: yup
     .string()
@@ -38,7 +44,7 @@ const validationSchema = yup.object().shape({
     .required("Confirm password is required"),
 });
 
-const Register: React.FC<unknown> = () => {
+const Register: React.FC<RegisterProps> = ({ showPage }) => {
   const {
     control,
     handleSubmit,
@@ -56,7 +62,6 @@ const Register: React.FC<unknown> = () => {
 
       if (result.token) {
         message.success("Login successful!");
-        // onClose();
         localStorage.setItem("authToken", result.token);
         console.log(result.token);
       } else {
@@ -147,6 +152,7 @@ const Register: React.FC<unknown> = () => {
               type="link"
               $borderColor="white"
               $padding={"0px 0px 0px 10px"}
+              onClick={() => showPage("login")}
             >
               Login Here
             </LinkButton>

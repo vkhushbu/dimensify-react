@@ -20,6 +20,12 @@ type ChangePasswordFormValues = {
   confirmPassword: string;
 };
 
+interface ChangePasswordProps {
+  showPage: (
+    page: "login" | "register" | "change-password" | "forgot-password"
+  ) => void;
+}
+
 const validationSchema = yup.object().shape({
   newPassword: yup
     .string()
@@ -31,7 +37,7 @@ const validationSchema = yup.object().shape({
     .required("Confirm password is required"),
 });
 
-const ChangePassword: React.FC<unknown> = () => {
+const ChangePassword: React.FC<ChangePasswordProps> = ({ showPage }) => {
   const {
     control,
     handleSubmit,
@@ -112,6 +118,7 @@ const ChangePassword: React.FC<unknown> = () => {
             type="link"
             $borderColor="white"
             $padding={"0px 0px 0px 10px"}
+            onClick={() => showPage("login")}
           >
             Back to Sign In
           </LinkButton>

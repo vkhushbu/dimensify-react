@@ -17,6 +17,12 @@ type LoginFormValues = {
   password: string;
 };
 
+interface LoginProps {
+  showPage: (
+    page: "login" | "register" | "change-password" | "forgot-password"
+  ) => void;
+}
+
 const validationSchema = yup.object().shape({
   email: yup
     .string()
@@ -28,7 +34,7 @@ const validationSchema = yup.object().shape({
     .required("Password is required"),
 });
 
-const Login: React.FC<unknown> = () => {
+const Login: React.FC<LoginProps> = ({ showPage }) => {
   const {
     control,
     handleSubmit,
@@ -46,7 +52,6 @@ const Login: React.FC<unknown> = () => {
 
       if (result.token) {
         message.success("Login successful!");
-        // onClose();
         localStorage.setItem("authToken", result.token);
         console.log(result.token);
       } else {
@@ -95,7 +100,10 @@ const Login: React.FC<unknown> = () => {
               placeholder=""
               errors={errors.password}
             />
-            <LinkButton type="link">Forgot Password</LinkButton>
+
+            <LinkButton type="link" onClick={() => showPage("forgot-password")}>
+              Forgot Password
+            </LinkButton>
           </FlexBox>
 
           <PrimaryButton
@@ -136,8 +144,9 @@ const Login: React.FC<unknown> = () => {
               type="link"
               $borderColor="white"
               $padding={"0px 0px 0px 10px"}
+              onClick={() => showPage("register")}
             >
-              Forgot Password
+              Sign Up Here
             </LinkButton>
           </FlexBox>
         </form>

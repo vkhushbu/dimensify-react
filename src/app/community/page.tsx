@@ -24,7 +24,7 @@ export default function Community() {
 
   return (
     <>
-      <Container>
+      <Container className="mt-5">
         <FlexBox $wrap="wrap" $direction="column" $gap={20} $width="100%">
           <StyledTitle level={3} margin="0" fontWeight={700}>
             Artist Community
@@ -36,6 +36,10 @@ export default function Community() {
 
           <FlexBox $width={648}>
             <CustomInput
+              $height={61}
+              $width={648}
+              $fontWeight={500}
+              $borderRadius={20}
               placeholder="Search by Model or Artist name"
               prefix={<Vector height={24} width={24} />}
             />
