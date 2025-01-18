@@ -9,6 +9,7 @@ import Register from "@/page-components/register";
 import ChangePassword from "@/page-components/change-password";
 import ForgotPassword from "@/page-components/forgot-password";
 import { useState } from "react";
+import EditProfile from "@/page-components/edit-profile";
 
 interface AuthSidebarProps {
   open: boolean;
@@ -35,11 +36,20 @@ export const DrawerLayout = styled(Drawer)`
 
 const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
   const [currentPage, setCurrentPage] = useState<
-    "login" | "register" | "change-password" | "forgot-password"
+    | "login"
+    | "register"
+    | "change-password"
+    | "forgot-password"
+    | "edit-profile"
   >("login");
 
   const showPage = (
-    page: "login" | "register" | "change-password" | "forgot-password"
+    page:
+      | "login"
+      | "register"
+      | "change-password"
+      | "forgot-password"
+      | "edit-profile"
   ) => {
     setCurrentPage(page);
   };
@@ -69,6 +79,7 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
         {currentPage === "forgot-password" && (
           <ForgotPassword showPage={showPage} />
         )}
+        {currentPage === "edit-profile" && <EditProfile showPage={showPage} />}
       </DrawerLayout>
     </>
   );

@@ -19,7 +19,12 @@ type LoginFormValues = {
 
 interface LoginProps {
   showPage: (
-    page: "login" | "register" | "change-password" | "forgot-password"
+    page:
+      | "login"
+      | "register"
+      | "change-password"
+      | "forgot-password"
+      | "edit-profile"
   ) => void;
 }
 
@@ -149,6 +154,9 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               Sign Up Here
             </LinkButton>
           </FlexBox>
+          <LinkButton type="link" onClick={() => showPage("edit-profile")}>
+            Edit Profile
+          </LinkButton>
         </form>
       </FlexBox>
     </>

@@ -20,6 +20,14 @@ interface CustomInputProps {
   $fontSize?: string | number;
   $fontWeight?: string | number;
 }
+interface CustomTextAreaProps {
+  $color?: string;
+  $height?: string | number;
+  $width?: string | number;
+  $borderRadius?: string | number;
+  $fontSize?: string | number;
+  $fontWeight?: string | number;
+}
 interface InputLabelProps {
   $color?: string;
   $fontSize?: string | number;
@@ -74,6 +82,40 @@ export const CustomInput = styled(Input)<CustomInputProps>`
   width: 100%;
   .ant-input-prefix {
     margin-right: 10px;
+  }
+
+  &:focus {
+    border-color: ${({ theme }) => theme.components.Input.hoverBorderColor};
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+  }
+
+  &::placeholder {
+    font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "14px")};
+    font-weight: ${({ $fontWeight }) => $fontWeight || 400};
+    line-height: 16.94px;
+    color: ${({ $color }) => $color || "#181818"} !important;
+  }
+`;
+
+export const CustomTextArea = styled(TextArea)<CustomTextAreaProps>`
+  padding: 10px;
+  position: relative;
+  border: 1.5px solid ${({ $color }) => $color || "#dedede"} !important;
+  font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
+  font-weight: ${({ $fontWeight }) => $fontWeight || 600};
+  color: ${({ $color }) => $color || "#181818"} !important;
+  line-height: 25.6px;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  font-family: Inter;
+  box-shadow: none;
+  border-radius: ${({ $borderRadius }) =>
+    $borderRadius ? `${$borderRadius}px` : "10px"};
+  height: ${({ $height }) => ($height ? `${$height}px` : "auto")};
+  width: ${({ $width }) => ($width ? `${$width}px` : "100%")};
+
+  &.ant-input {
+    height: auto; /* Override default height */
   }
 
   &:focus {
@@ -193,9 +235,9 @@ export const FormTextAreaFormField = <TFieldValues extends FieldValues>({
     defaultValue={defaultValue as TFieldValues[Path<TFieldValues>]}
     render={({ field }) => (
       <InputWrapper>
-        {label && <label>{label}</label>}
+        {label && <InputLabel className="label">{label}</InputLabel>}
         <div className="mt-2">
-          <TextArea placeholder={placeholder} {...field} />
+          <CustomTextArea rows={4} placeholder={placeholder} {...field} />
           {errors && <ErrorMessage>{errors.message || hint}</ErrorMessage>}
         </div>
       </InputWrapper>
@@ -229,7 +271,7 @@ export const FormSelectionField = <TFieldValues extends FieldValues>({
     render={({ field }) => (
       <InputWrapper>
         <FlexBox $direction="column">
-          {label && <label>{label}</label>}
+          {label && <InputLabel>{label}</InputLabel>}
           <CustomSelect
             {...field}
             mode={mode}

@@ -1,5 +1,5 @@
-import fetcher from '../utils/fetcher';
-import { API } from '@/utils';
+import fetcher from "../utils/fetcher";
+import { API } from "@/utils";
 
 /**
  * Fetch slots for a specific email and password.
@@ -19,14 +19,16 @@ export const login = async (
 ): Promise<LoginResponse> => {
   const url = `${API.LOGIN}`;
   try {
-    const response = await fetcher<{ token: string }>(url, 'POST', { email, password });
-    console.log(response);
+    const response = await fetcher<{ token: string }>(url, "POST", {
+      email,
+      password,
+    });
     return response;
   } catch (error: unknown) {
     if (error instanceof Error) {
       return { error: error.message };
     }
-    return { error: 'An unknown error occurred' };
+    return { error: "An unknown error occurred" };
   }
 };
 
@@ -49,19 +51,22 @@ export const register = async (
   confirmPassword: string
 ): Promise<RegisterResponse> => {
   if (password !== confirmPassword) {
-    return { error: 'Passwords do not match' };
+    return { error: "Passwords do not match" };
   }
 
   const url = `${API.REGISTER}`;
   try {
-    const response = await fetcher<{ token: string }>(url, 'POST', { email, password });
+    const response = await fetcher<{ token: string }>(url, "POST", {
+      email,
+      password,
+    });
     console.log(response);
     return response;
   } catch (error: unknown) {
     if (error instanceof Error) {
       return { error: error.message };
     }
-    return { error: 'An unknown error occurred' };
+    return { error: "An unknown error occurred" };
   }
 };
 
@@ -81,7 +86,9 @@ export const forgotPassword = async (
 ): Promise<ForgotPasswordResponse> => {
   const url = `${API.FORGOT_PASSWORD}`;
   try {
-    const response = await fetcher<{ success: boolean }>(url, "POST", { email });
+    const response = await fetcher<{ success: boolean }>(url, "POST", {
+      email,
+    });
     return { success: response.success };
   } catch (error: unknown) {
     if (error instanceof Error) {
@@ -104,25 +111,77 @@ export type ChangePasswordResponse = {
   error?: string;
 };
 
-
 export const changePassword = async (
   newPassword: string,
   confirmPassword: string
 ): Promise<ChangePasswordResponse> => {
   if (newPassword !== confirmPassword) {
-    return { success: false, error: 'Passwords do not match' };
+    return { success: false, error: "Passwords do not match" };
   }
 
   const url = `${API.CHANGE_PASSWORD}`;
   try {
-    const response = await fetcher<{ token: string }>(url, 'POST', { newPassword });
+    const response = await fetcher<{ token: string }>(url, "POST", {
+      newPassword,
+    });
     console.log(response);
-    return { success: false, error: 'Invalid response from server' };
+    return { success: false, error: "Invalid response from server" };
   } catch (error: unknown) {
     if (error instanceof Error) {
       return { success: false, error: error.message };
     }
-    return { success: false, error: 'An unknown error occurred' };
+    return { success: false, error: "An unknown error occurred" };
   }
 };
 
+/**
+ * Update the user's profile.
+ * @param  editProfileData - The user's profile information to be updated.
+ * @returns Response indicating success or error.
+ */
+
+export type EditProfileResponse = {
+  success?: boolean;
+  message?: string;
+  error?: string;
+};
+
+export interface EditProfileData {
+  username: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  addressLine1: string;
+  addressLine2?: string;
+  postalCode: string;
+  city: string;
+  state: string;
+  country: string;
+  dateOfBirth: string;
+  bio?: string;
+}
+
+export const updateUserProfile = async (
+  editProfileData: EditProfileData
+): Promise<EditProfileResponse> => {
+  const url = `${API.UPDATE_PROFILE}`;
+
+  try {
+    const response = await fetcher<{ success: boolean; message: string }>(
+      url,
+      "PUT",
+      { editProfileData }
+    );
+
+    if (response.success) {
+      return { success: true, message: response.message };
+    } else {
+      return { success: false, message: response.message || "Update failed" };
+    }
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: "An unknown error occurred" };
+  }
+};

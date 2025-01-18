@@ -21,7 +21,7 @@ type ForgotPasswordFormValues = {
 
 interface ForgotPasswordProps {
   showPage: (
-    page: "login" | "register" | "change-password" | "forgot-password"
+    page: "login" | "register" | "change-password" | "forgot-password" | "edit-profile"
   ) => void;
 }
 
