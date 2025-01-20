@@ -6,6 +6,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { message } from "antd";
 import { updateUserProfile } from "@/services";
 import {
+  FormDatePickerField,
   FormSelectionField,
   FormTextAreaFormField,
   FormTextFormField,
@@ -156,6 +157,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ showPage }) => {
         <FormTextFormField<EditProfileFormValues>
           control={control}
           name="addressLine2"
+          label=""
           type="text"
           placeholder="Address Line 2"
           errors={errors.addressLine2}
@@ -216,13 +218,13 @@ const EditProfile: React.FC<EditProfileProps> = ({ showPage }) => {
           />
         </FlexBox>
 
-        {/* <FormDatePicker
+        <FormDatePickerField<EditProfileFormValues>
           control={control}
           name="dateOfBirth"
           label="Date of Birth"
           placeholder="Select date of birth"
           errors={errors.dateOfBirth}
-        /> */}
+        />
 
         <FormTextAreaFormField<EditProfileFormValues>
           control={control}
@@ -240,7 +242,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ showPage }) => {
           iconPosition="end"
           type="primary"
         >
-          Save Changes
+          Update
         </PrimaryButton>
 
         <LinkButton
