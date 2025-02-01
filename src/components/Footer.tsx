@@ -34,9 +34,9 @@ const Footer: React.FC = () => {
       <Container>
         <FlexBox $justify="space-between" $align="center">
           <Image
-            src="/images/logo-white.png"
-            height={54}
-            width={154}
+            src="/images/logo.png"
+            height={53}
+            width={227}
             alt="Dimensify"
           />
 

@@ -78,9 +78,9 @@ export default function Home() {
             </StyledParagraph>
 
             <FlexBox $direction="row" $gap={20}>
-              <PrimaryButton iconPosition="end" icon={<RightArrow />}>
+              {/* <PrimaryButton iconPosition="end" icon={<RightArrow />}>
                 Generate Now
-              </PrimaryButton>
+              </PrimaryButton> */}
               <PrimaryButton
                 iconPosition="end"
                 type="primary"
@@ -94,16 +94,15 @@ export default function Home() {
       </BgContainer>
 
       <StyledTitle level={3} align="center" fontWeight={700}>
-        ARTIST COMMUNITY
+        A GEN AI PLATFORM!
       </StyledTitle>
 
       <StyledTitle align="center" level={1} fontWeight={700}>
-        A Community of 3D Assets by <br /> Artists for Artists!
+        Bring your Ideas to <br /> Life in the real world!
       </StyledTitle>
 
       <StyledParagraph align="center" className="my-5">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris sit{" "}
-        <br /> amet pulvinar elit, in auctor lectus. Etiam sollicitudin
+        Generate Models or edit your own models
       </StyledParagraph>
 
       <Container>

@@ -1,6 +1,5 @@
 import { Layout, Menu } from "antd";
 import styled from "styled-components";
-import { PrimaryButton } from "./button";
 import Image from "next/image";
 import { Container } from "./container";
 import Link from "next/link";
@@ -8,6 +7,7 @@ import { useEffect, useState } from "react";
 import RightArrow from "@/icons/right-arrow";
 import AuthSidebar from "./auth-sidebar";
 import { FlexBox } from "./flexbox";
+import { PrimaryButton } from "./button";
 
 const AppHeader = Layout.Header;
 
@@ -68,8 +68,8 @@ const Header: React.FC = () => {
           <FlexBox $align="center" $gap={20}>
             <Logo
               src="/images/logo.png"
-              height={54}
-              width={154}
+              height={53}
+              width={227}
               alt="Dimensify"
             />
             {/* <div> */}
