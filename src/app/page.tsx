@@ -8,11 +8,12 @@ import {
   Container,
 } from "@/components";
 import CardComponent from "@/components/card";
+import ImageSlider from "@/components/image-slider";
 import RightArrow from "@/icons/right-arrow";
 import styled from "styled-components";
 
 const BgContainer = styled.div`
-  background-image: url("/images/hero.png");
+  background-image: url("/images/grid.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: right;
@@ -90,6 +91,9 @@ export default function Home() {
               </PrimaryButton>
             </FlexBox>
           </FlexBox>
+          <FlexBox $width="700" $justify="flex-end">
+            <ImageSlider />
+          </FlexBox>
         </ContentContainer>
       </BgContainer>
 
@@ -101,16 +105,16 @@ export default function Home() {
         Bring your Ideas to <br /> Life in the real world!
       </StyledTitle>
 
-      <StyledParagraph align="center" className="my-5">
+      <StyledParagraph align="center" className="mb-5">
         Generate Models or edit your own models
       </StyledParagraph>
 
-      <Container>
+      <Container className="mb-5">
         <FlexBox $wrap="wrap" $justify="space-between" $gap={20} $width="100%">
           {items}
         </FlexBox>
 
-        <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
+        {/* <FlexBox $justify="center" $gap={20} $width="100%" className="mb-5">
           <PrimaryButton
             iconPosition="end"
             type="primary"
@@ -119,7 +123,7 @@ export default function Home() {
           >
             Explore 3D Model Library
           </PrimaryButton>
-        </FlexBox>
+        </FlexBox> */}
       </Container>
 
       <TextImageSection>

@@ -1,8 +1,9 @@
 import React from "react";
 import styled from "styled-components";
-import BookMark from "@/icons/book-mark";
-import Paid from "@/icons/paid";
-import Favorite from "@/icons/favorite";
+// import BookMark from "@/icons/book-mark";
+// import Paid from "@/icons/paid";
+// import Favorite from "@/icons/favorite";
+import Image from "next/image";
 
 const Card = styled.div`
   width: 285px;
@@ -17,30 +18,30 @@ const Card = styled.div`
   cursor: pointer;
 `;
 
-const PriceTag = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #000000;
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background-color: #f0f0f0;
-  padding: 4px 8px;
-  border-radius: 10px;
-  border: 1px solid #dedede;
-`;
+// const PriceTag = styled.div`
+//   display: flex;
+//   align-items: center;
+//   gap: 4px;
+//   font-size: 14px;
+//   font-weight: 600;
+//   color: #000000;
+//   position: absolute;
+//   top: 10px;
+//   left: 10px;
+//   background-color: #f0f0f0;
+//   padding: 4px 8px;
+//   border-radius: 10px;
+//   border: 1px solid #dedede;
+// `;
 
-const SaveIcon = styled.div`
-  cursor: pointer;
-  font-size: 16px;
-  color: #9ca3af;
-  position: absolute;
-  top: 10px;
-  right: 10px;
-`;
+// const SaveIcon = styled.div`
+//   cursor: pointer;
+//   font-size: 16px;
+//   color: #9ca3af;
+//   position: absolute;
+//   top: 10px;
+//   right: 10px;
+// `;
 
 const CardImage = styled.div`
   margin: 24px 0px;
@@ -84,28 +85,33 @@ const Name = styled.span`
   color: #111827;
 `;
 
-const Likes = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #6b7280;
-`;
+// const Likes = styled.div`
+//   display: flex;
+//   align-items: center;
+//   gap: 4px;
+//   font-size: 14px;
+//   color: #6b7280;
+// `;
 
 const CardComponent = () => {
   return (
     <Card>
-      <PriceTag>
+      {/* <PriceTag>
         <Paid />
         10
-      </PriceTag>
+      </PriceTag> */}
 
-      <SaveIcon>
+      {/* <SaveIcon>
         <BookMark />
-      </SaveIcon>
+      </SaveIcon> */}
 
       <CardImage>
-        <img src="/images/avatar.png" alt="John Doe" />
+        <Image
+          width={184}
+          height={200}
+          src="/images/avatar.png"
+          alt="John Doe"
+        />
       </CardImage>
 
       <CardFooter>
@@ -113,10 +119,10 @@ const CardComponent = () => {
           <Avatar />
           <Name>John Doe</Name>
         </ProfileSection>
-        <Likes>
+        {/* <Likes>
           <Favorite height={17} width={20} />
           243
-        </Likes>
+        </Likes> */}
       </CardFooter>
     </Card>
   );

@@ -11,6 +11,7 @@ import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import Head from "next/head";
 
 const interFont = Inter({
   variable: "--font-inter",
@@ -33,6 +34,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <Head>
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <title>Dimensify</title>
+      </Head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <AntdRegistry>
           <ConfigProvider theme={theme}>
@@ -40,7 +45,7 @@ export default function RootLayout({
               <ThemeProvider theme={theme}>
                 <AppLayout>
                   <Header />
-                    {children}
+                  {children}
                   <Footer />
                 </AppLayout>
               </ThemeProvider>
