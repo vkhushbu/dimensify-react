@@ -1,6 +1,4 @@
 "use client";
-
-import { message } from "antd";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -12,6 +10,7 @@ import RightArrow from "@/icons/right-arrow";
 import GoogleLogo from "@/icons/google";
 import { DividerLine } from "@/components/divider";
 import styled from "styled-components";
+import { useMessage } from "@/context/message-context";
 
 type LoginFormValues = {
   email: string;
@@ -26,7 +25,7 @@ const ForgotPasswordLink = styled(LinkButton)`
   position: absolute;
   right: 0px;
   top: -10px;
-`
+`;
 
 interface LoginProps {
   showPage: (
@@ -60,25 +59,16 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
     defaultValues: {},
   });
 
+  const { showMessage } = useMessage();
+
   const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
     const { email, password } = data;
-
-    try {
-      const result = await login(email, password);
-
-      if (result.token) {
-        message.success("Login successful!");
-        localStorage.setItem("authToken", result.token);
-        console.log(result.token);
-      } else {
-        message.error(result.error || "Invalid credentials");
-      }
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        message.error(`An error occurred: ${error.message}`);
-      } else {
-        message.error("An unexpected error occurred. Please try again.");
-      }
+    const result = await login(email, password);
+    if (result.token) {
+      localStorage.setItem("authToken", result.token);
+      showMessage("Login successfully.!");
+    } else {
+      showMessage(result.error ?? "Something went wrong", "error");
     }
   };
 
@@ -111,7 +101,10 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               placeholder=""
               errors={errors.password}
             />
-            <ForgotPasswordLink type="link" onClick={() => showPage("forgot-password")}>
+            <ForgotPasswordLink
+              type="link"
+              onClick={() => showPage("forgot-password")}
+            >
               Forgot Password
             </ForgotPasswordLink>
           </ForgotPasswordWrapper>
