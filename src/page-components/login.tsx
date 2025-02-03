@@ -11,11 +11,22 @@ import { FormTextFormField } from "@/components/form-elements";
 import RightArrow from "@/icons/right-arrow";
 import GoogleLogo from "@/icons/google";
 import { DividerLine } from "@/components/divider";
+import styled from "styled-components";
 
 type LoginFormValues = {
   email: string;
   password: string;
 };
+
+const ForgotPasswordWrapper = styled.div`
+  position: relative;
+`;
+
+const ForgotPasswordLink = styled(LinkButton)`
+  position: absolute;
+  right: 0px;
+  top: -10px;
+`
 
 interface LoginProps {
   showPage: (
@@ -91,12 +102,7 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
             errors={errors.email}
           />
 
-          <FlexBox
-            $direction="row"
-            $gap={10}
-            $justify="space-between"
-            $align="baseline"
-          >
+          <ForgotPasswordWrapper>
             <FormTextFormField<LoginFormValues>
               control={control}
               name="password"
@@ -105,11 +111,10 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               placeholder=""
               errors={errors.password}
             />
-
-            <LinkButton type="link" onClick={() => showPage("forgot-password")}>
+            <ForgotPasswordLink type="link" onClick={() => showPage("forgot-password")}>
               Forgot Password
-            </LinkButton>
-          </FlexBox>
+            </ForgotPasswordLink>
+          </ForgotPasswordWrapper>
 
           <PrimaryButton
             htmlType="submit"
@@ -154,9 +159,9 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               Sign Up Here
             </LinkButton>
           </FlexBox>
-          <LinkButton type="link" onClick={() => showPage("edit-profile")}>
+          {/* <LinkButton type="link" onClick={() => showPage("edit-profile")}>
             Edit Profile
-          </LinkButton>
+          </LinkButton> */}
         </form>
       </FlexBox>
     </>

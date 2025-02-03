@@ -49,7 +49,6 @@ interface CustomDatePickerProps {
 interface InputLabelProps {
   $color?: string;
   $fontSize?: string | number;
-  $lineHeight?: string | number;
   $fontWeight?: string | number;
 }
 
@@ -82,11 +81,12 @@ const PasswordToggle = styled.div`
 // `;
 
 export const InputLabel = styled.label<InputLabelProps>`
+  display: block;
   font-family: Inter;
   font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "14px")};
   font-weight: ${({ $fontWeight }) => $fontWeight || 500};
-  line-height: ${({ $lineHeight }) => $lineHeight || "16.94px"};
   color: ${({ $color }) => $color || "#181818"} !important;
+  margin-bottom: 6px;
 `;
 
 export const CustomInput = styled(Input)<CustomInputProps>`
@@ -217,8 +217,8 @@ export const FormTextFormField = <TFieldValues extends FieldValues>({
       defaultValue={defaultValue as TFieldValues[Path<TFieldValues>]}
       render={({ field }) => (
         <InputWrapper>
-          {label && <InputLabel className="label">{label}</InputLabel>}
-          <div style={{ position: "relative" }}>
+          {label && <InputLabel>{label}</InputLabel>}
+          <div style={{ position: "relative" }}>          
             <CustomInput
               placeholder={placeholder}
               type={isPassword && showPassword ? "text" : type}
@@ -257,7 +257,7 @@ export const FormTextAreaFormField = <TFieldValues extends FieldValues>({
     defaultValue={defaultValue as TFieldValues[Path<TFieldValues>]}
     render={({ field }) => (
       <InputWrapper>
-        {label && <InputLabel className="label">{label}</InputLabel>}
+        {label && <InputLabel>{label}</InputLabel>}
         <div className="mt-2">
           <CustomTextArea rows={4} placeholder={placeholder} {...field} />
           {errors && <ErrorMessage>{errors.message || hint}</ErrorMessage>}

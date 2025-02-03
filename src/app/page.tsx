@@ -129,16 +129,15 @@ export default function Home() {
       <TextImageSection>
         <TextImageSectionInner>
           <StyledTitle level={4} color="white">
-            TEXT TO 3D
+            Text/Image to 3D
           </StyledTitle>
 
           <StyledTitle level={2} color="white">
-            Cast your spell and <br /> watch your ideas <br /> come to life!
+            Cast your spell and <br /> watch
           </StyledTitle>
 
           <StyledParagraph color="white" className="mb-5 pb-3">
-            With Dimensify’s Text to 3D feature, transform simple text prompts
-            into fully-realized 3D models, perfect for design, games, and more.
+            With Dimensify&apos;s Text or Image to 3D transform simple text prompts or 2D images into stunning 3D models.
           </StyledParagraph>
 
           <ImageWrapper src="/images/text-to-3d.png" alt="Text to 3D" />
@@ -146,15 +145,13 @@ export default function Home() {
 
         <TextImageSectionInner>
           <StyledTitle level={4} color="white">
-            IMAGE TO 3D
+            Edit Texture
           </StyledTitle>
           <StyledTitle level={2} color="white">
-            2D images into <br /> stunning 3D models <br /> in just a few
-            clicks!
+            Edit textures, enhance models
           </StyledTitle>
           <StyledParagraph color="white" className="mb-5 pb-3">
-            Dimensify’s Image to 3D tool lets you transform your concept art
-            into tangible 3D models, perfect for your next creative project.
+            Redefine 3D creativity with AI-powered textures. Upload, generate, and bring your vision to life!
           </StyledParagraph>
           <ImageWrapper src="/images/image-to-3d.png" alt="Text to 3D" />
         </TextImageSectionInner>
