@@ -5,10 +5,14 @@ const fetcher = async <T>(
   showMessage?: (msg: string) => void // ✅ Accept message function
 ): Promise<T> => {
   try {
+    // Retrieve token from local storage or any authentication state
+    const token = localStorage.getItem("authToken");
+
     const options: RequestInit = {
       method,
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}), // ✅ Include Bearer token if available
       },
     };
 

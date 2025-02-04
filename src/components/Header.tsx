@@ -48,7 +48,6 @@ const Header: React.FC = () => {
     setIsAuthenticated(!!token);
   }, []);
 
-
   const openDrawer = () => {
     setDrawerVisible(true);
   };
@@ -72,7 +71,10 @@ const Header: React.FC = () => {
   const items = [
     { label: <Link href="/">Home</Link>, key: "home" },
     { label: <Link href="/community">Community</Link>, key: "community" },
-    { label: "3D Generator", key: "3d-generator" },
+    {
+      label: <Link href="/3d-generator">3D Generator</Link>,
+      key: "3d-generator",
+    },
   ];
 
   return (
@@ -80,35 +82,46 @@ const Header: React.FC = () => {
       <CustomAppHeader>
         <FlexBox $justify="space-between" $align="center">
           <FlexBox $align="center" $gap={20}>
-            <Logo
-              src="/images/logo.png"
-              height={53}
-              width={227}
-              alt="Dimensify"
-            />
-            {/* <div> */}
+            <Link href="/">
+              <Logo
+                src="/images/logo.png"
+                height={53}
+                width={227}
+                alt="Dimensify"
+              />
+            </Link>
             <NavMenu
               className="ant-layout-header"
               mode="horizontal"
               defaultSelectedKeys={["home"]}
               items={items}
             />
-            {/* </div> */}
           </FlexBox>
 
           {isAuthenticated ? (
-            <PrimaryButton size="small" iconPosition="end" onClick={handleLogout}>
+            <PrimaryButton
+              size="small"
+              iconPosition="end"
+              onClick={handleLogout}
+            >
               Logout
             </PrimaryButton>
           ) : (
-            <PrimaryButton size="small" iconPosition="end" onClick={openDrawer} icon={<RightArrow />}>
+            <PrimaryButton
+              size="small"
+              iconPosition="end"
+              onClick={openDrawer}
+              icon={<RightArrow />}
+            >
               Login
             </PrimaryButton>
           )}
         </FlexBox>
       </CustomAppHeader>
-      <AuthSidebar open={drawerVisible} onClose={closeDrawer} 
-          setIsAuthenticated={setIsAuthenticated}          
+      <AuthSidebar
+        open={drawerVisible}
+        onClose={closeDrawer}
+        setIsAuthenticated={setIsAuthenticated}
       />
     </Container>
   );

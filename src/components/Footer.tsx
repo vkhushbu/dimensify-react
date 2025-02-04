@@ -28,6 +28,10 @@ const CopyRight = styled(StyledParagraph)`
   border-top: 1px solid #96969624;
 `;
 
+const SocialWrapper = styled(FlexBox)`
+  color: white;
+`;
+
 const Footer: React.FC = () => {
   return (
     <FooterContainer>
@@ -52,11 +56,11 @@ const Footer: React.FC = () => {
             Create breathtaking 3D assets effortlessly using AI
           </StyledParagraph>
 
-          <FlexBox $gap={20} $direction="row">
+          <SocialWrapper $gap={20} $direction="row">
             <Instagram width={20} height={20} />
             <Facebook width={10} height={18} />
             <Twitter width={20} height={20} />
-          </FlexBox>
+          </SocialWrapper>
         </FlexBox>
 
         <DimensifyTitle>Dimensify</DimensifyTitle>

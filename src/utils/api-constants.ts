@@ -1,9 +1,10 @@
-const base = "https://gen.dimensify.ai:78/api/v1"
+const base = "https://gen.dimensify.ai:78"
 
 export const API = {
-  LOGIN: `${base}/auth/authenticate`,
-  REGISTER: `${base}/auth/register`,
+  LOGIN: `${base}/api/v1/auth/authenticate`,
+  REGISTER: `${base}/api/v1/auth/register`,
   FORGOT_PASSWORD: ``,
   CHANGE_PASSWORD: ``,
   UPDATE_PROFILE: ``,
+  GENERATE_MODEL: `${base}/ai/text?prompt=`
 };
