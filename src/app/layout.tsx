@@ -36,7 +36,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <Head>
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <title>Dimensify</title>
       </Head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
