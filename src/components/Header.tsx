@@ -40,12 +40,26 @@ const NavMenu = styled(Menu)<NavMenuProps>`
 
 const Header: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    // Check if user is logged in
+    const token = localStorage.getItem("authToken");
+    setIsAuthenticated(!!token);
+  }, []);
+
+
   const openDrawer = () => {
     setDrawerVisible(true);
   };
 
   const closeDrawer = () => {
     setDrawerVisible(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("authToken"); // Remove token from storage
+    setIsAuthenticated(false); // Update state
   };
 
   useEffect(() => {
@@ -82,17 +96,20 @@ const Header: React.FC = () => {
             {/* </div> */}
           </FlexBox>
 
-          <PrimaryButton
-            size="small"
-            iconPosition="end"
-            onClick={openDrawer}
-            icon={<RightArrow />}
-          >
-            Login
-          </PrimaryButton>
+          {isAuthenticated ? (
+            <PrimaryButton size="small" iconPosition="end" onClick={handleLogout}>
+              Logout
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton size="small" iconPosition="end" onClick={openDrawer} icon={<RightArrow />}>
+              Login
+            </PrimaryButton>
+          )}
         </FlexBox>
       </CustomAppHeader>
-      <AuthSidebar open={drawerVisible} onClose={closeDrawer} />
+      <AuthSidebar open={drawerVisible} onClose={closeDrawer} 
+          setIsAuthenticated={setIsAuthenticated}          
+      />
     </Container>
   );
 };

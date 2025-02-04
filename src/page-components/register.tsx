@@ -23,9 +23,15 @@ type RegisterFormValues = {
 
 interface RegisterProps {
   showPage: (
-    page: "login" | "register" | "change-password" | "forgot-password" | "edit-profile"
+    page:
+      | "login"
+      | "register"
+      | "change-password"
+      | "forgot-password"
+      | "edit-profile"
   ) => void;
   onClose: () => void;
+  setIsAuthenticated: (value: boolean) => void;
 }
 
 const validationSchema = yup.object().shape({
@@ -43,7 +49,11 @@ const validationSchema = yup.object().shape({
     .required("Confirm password is required"),
 });
 
-const Register: React.FC<RegisterProps> = ({ showPage, onClose }) => {
+const Register: React.FC<RegisterProps> = ({
+  showPage,
+  onClose,
+  setIsAuthenticated,
+}) => {
   const {
     control,
     handleSubmit,
@@ -65,6 +75,7 @@ const Register: React.FC<RegisterProps> = ({ showPage, onClose }) => {
 
       if (result.token) {
         showMessage("Registration successful!");
+        setIsAuthenticated(true);
         onClose();
         localStorage.setItem("authToken", result.token);
       } else {
@@ -72,9 +83,9 @@ const Register: React.FC<RegisterProps> = ({ showPage, onClose }) => {
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
-        showMessage(`An error occurred: ${error.message}`, 'error');
+        showMessage(`An error occurred: ${error.message}`, "error");
       } else {
-        showMessage("An unexpected error occurred. Please try again.", 'error');
+        showMessage("An unexpected error occurred. Please try again.", "error");
       }
     } finally {
       setIsLoading(false);

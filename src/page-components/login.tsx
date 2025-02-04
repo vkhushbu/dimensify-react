@@ -36,6 +36,7 @@ interface LoginProps {
       | "edit-profile"
   ) => void;
   onClose: () => void;
+  setIsAuthenticated: (value: boolean) => void;
 }
 
 const validationSchema = yup.object().shape({
@@ -49,7 +50,7 @@ const validationSchema = yup.object().shape({
     .required("Password is required"),
 });
 
-const Login: React.FC<LoginProps> = ({ showPage, onClose }) => {
+const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) => {
   const {
     control,
     handleSubmit,
@@ -70,6 +71,7 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose }) => {
       if (result.token) {
         localStorage.setItem("authToken", result.token);
         showMessage("Login successfully.!");
+        setIsAuthenticated(true);
         onClose();
       } else {
         showMessage(result.error ?? "Something went wrong", "error");

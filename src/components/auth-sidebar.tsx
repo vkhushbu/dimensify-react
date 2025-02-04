@@ -14,6 +14,7 @@ import EditProfile from "@/page-components/edit-profile";
 interface AuthSidebarProps {
   open: boolean;
   onClose: () => void;
+  setIsAuthenticated: (value: boolean) => void;
 }
 
 interface CloseButtonProps {
@@ -34,7 +35,11 @@ export const DrawerLayout = styled(Drawer)`
   padding: 0px 30px;
 `;
 
-const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
+const AuthSidebar: React.FC<AuthSidebarProps> = ({
+  open,
+  onClose,
+  setIsAuthenticated,
+}) => {
   const [currentPage, setCurrentPage] = useState<
     | "login"
     | "register"
@@ -72,10 +77,18 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
           icon={<Close height={13} width={13} />}
         />
         {currentPage === "login" && (
-          <Login showPage={showPage} onClose={onClose} />
+          <Login
+            showPage={showPage}
+            onClose={onClose}
+            setIsAuthenticated={setIsAuthenticated}
+          />
         )}
         {currentPage === "register" && (
-          <Register showPage={showPage} onClose={onClose} />
+          <Register
+            showPage={showPage}
+            onClose={onClose}
+            setIsAuthenticated={setIsAuthenticated}
+          />
         )}
         {currentPage === "change-password" && (
           <ChangePassword showPage={showPage} />
