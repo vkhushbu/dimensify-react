@@ -1,10 +1,8 @@
 "use client";
-
-import { message } from "antd";
+import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
-  DividerLine,
   FlexBox,
   LinkButton,
   PrimaryButton,
@@ -15,7 +13,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { FormTextFormField } from "@/components/form-elements";
 import { register } from "@/services";
 import RightArrow from "@/icons/right-arrow";
-import GoogleLogo from "@/icons/google";
+import { useMessage } from "@/context/message-context";
 
 type RegisterFormValues = {
   email: string;
@@ -54,25 +52,31 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
     defaultValues: {},
   });
 
-  const onSubmit: SubmitHandler<RegisterFormValues> = async (data) => {
-    const { email, password, confirmPassword } = data;
+  const [isLoading, setIsLoading] = useState(false);
+  const { showMessage } = useMessage();
 
+  const onSubmit: SubmitHandler<RegisterFormValues> = async (data) => {
+    setIsLoading(true); // Show loader
+
+    const { email, password, confirmPassword } = data;
     try {
       const result = await register(email, password, confirmPassword);
 
       if (result.token) {
-        message.success("Login successful!");
+        showMessage("Registration successful!");
         localStorage.setItem("authToken", result.token);
-        console.log(result.token);
       } else {
-        message.error(result.error || "Invalid credentials");
+        console.log(result);
+        showMessage(result.error || "Something went wrong", "error");
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
-        message.error(`An error occurred: ${error.message}`);
+        showMessage(`An error occurred: ${error.message}`, 'error');
       } else {
-        message.error("An unexpected error occurred. Please try again.");
+        showMessage("An unexpected error occurred. Please try again.", 'error');
       }
+    } finally {
+      setIsLoading(false); // Hide loader
     }
   };
 
@@ -92,7 +96,6 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
             control={control}
             name="email"
             label="Email Address"
-            placeholder="hello@example.c"
             errors={errors.email}
           />
 
@@ -101,7 +104,6 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
             name="password"
             label="Password"
             type="password"
-            placeholder=""
             errors={errors.password}
           />
 
@@ -110,7 +112,6 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
             name="confirmPassword"
             label="Confirm Password"
             type="password"
-            placeholder=""
             errors={errors.confirmPassword}
           />
 
@@ -120,22 +121,11 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
             block
             iconPosition="end"
             type="primary"
-            icon={<RightArrow />}
+            icon={!isLoading ? <RightArrow /> : undefined}
+            loading={isLoading} // Show loader inside button
+            disabled={isLoading} // Disable button while loading
           >
-            Sign Up
-          </PrimaryButton>
-
-          <div className="mt-3">
-            <DividerLine variant="solid">or sign up with</DividerLine>
-          </div>
-
-          <PrimaryButton
-            block
-            $borderColor="grey"
-            iconPosition="start"
-            icon={<GoogleLogo width={16} height={16} />}
-          >
-            Google
+            {isLoading ? "Signing Up..." : "Sign Up"}
           </PrimaryButton>
 
           <FlexBox

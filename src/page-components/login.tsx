@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -7,8 +8,6 @@ import { FlexBox, StyledParagraph, StyledTitle } from "@/components";
 import { PrimaryButton, LinkButton } from "@/components/button";
 import { FormTextFormField } from "@/components/form-elements";
 import RightArrow from "@/icons/right-arrow";
-import GoogleLogo from "@/icons/google";
-import { DividerLine } from "@/components/divider";
 import styled from "styled-components";
 import { useMessage } from "@/context/message-context";
 
@@ -60,15 +59,23 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
   });
 
   const { showMessage } = useMessage();
+  const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
+    setIsLoading(true);
     const { email, password } = data;
-    const result = await login(email, password);
-    if (result.token) {
-      localStorage.setItem("authToken", result.token);
-      showMessage("Login successfully.!");
-    } else {
-      showMessage(result.error ?? "Something went wrong", "error");
+    try {
+      const result = await login(email, password);
+      if (result.token) {
+        localStorage.setItem("authToken", result.token);
+        showMessage("Login successfully.!");
+      } else {
+        showMessage(result.error ?? "Something went wrong", "error");
+      }
+    } catch {
+      showMessage("An error occurred", "error");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -88,7 +95,6 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
             control={control}
             name="email"
             label="Email Address"
-            placeholder="hello@example.com"
             errors={errors.email}
           />
 
@@ -98,7 +104,6 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               name="password"
               label="Password"
               type="password"
-              placeholder=""
               errors={errors.password}
             />
             <ForgotPasswordLink
@@ -115,23 +120,25 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
             block
             iconPosition="end"
             type="primary"
-            icon={<RightArrow />}
+            icon={!isLoading ? <RightArrow /> : undefined}
+            loading={isLoading} // Show loader inside button
+            disabled={isLoading} // Disable button while loading
           >
-            Submit
+            {isLoading ? "Logging in..." : "Submit"}
           </PrimaryButton>
 
-          <div className="mt-3">
+          {/* <div className="mt-3">
             <DividerLine variant="solid">or sign up with</DividerLine>
-          </div>
+          </div> */}
 
-          <PrimaryButton
+          {/* <PrimaryButton
             block
             $borderColor="grey"
             iconPosition="start"
             icon={<GoogleLogo width={16} height={16} />}
           >
             Google
-          </PrimaryButton>
+          </PrimaryButton> */}
 
           <FlexBox
             $direction="row"
@@ -140,7 +147,7 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
             $align="center"
           >
             <StyledParagraph align="center" $fontSize={"14px"}>
-              Don’t have an Account?
+              Don&apos;t have an Account?
             </StyledParagraph>
 
             <LinkButton
@@ -152,9 +159,6 @@ const Login: React.FC<LoginProps> = ({ showPage }) => {
               Sign Up Here
             </LinkButton>
           </FlexBox>
-          {/* <LinkButton type="link" onClick={() => showPage("edit-profile")}>
-            Edit Profile
-          </LinkButton> */}
         </form>
       </FlexBox>
     </>

@@ -20,9 +20,8 @@ const fetcher = async <T>(
 
     if (!response.ok) {
       const errorResponse = await response.json().catch(() => null);
-      const errorMessage = errorResponse?.error || "Something went wrong";
+      const errorMessage = errorResponse?.error || errorResponse?.message || "Something went wrong";
 
-      // ✅ Show Ant Design error message
       if (showMessage) showMessage(errorMessage);
       throw new Error(`Error: ${errorMessage}`);
     }
