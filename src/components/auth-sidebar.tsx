@@ -71,8 +71,12 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({ open, onClose }) => {
           type="primary"
           icon={<Close height={13} width={13} />}
         />
-        {currentPage === "login" && <Login showPage={showPage} />}
-        {currentPage === "register" && <Register showPage={showPage} />}
+        {currentPage === "login" && (
+          <Login showPage={showPage} onClose={onClose} />
+        )}
+        {currentPage === "register" && (
+          <Register showPage={showPage} onClose={onClose} />
+        )}
         {currentPage === "change-password" && (
           <ChangePassword showPage={showPage} />
         )}

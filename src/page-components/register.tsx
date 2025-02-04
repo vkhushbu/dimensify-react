@@ -25,6 +25,7 @@ interface RegisterProps {
   showPage: (
     page: "login" | "register" | "change-password" | "forgot-password" | "edit-profile"
   ) => void;
+  onClose: () => void;
 }
 
 const validationSchema = yup.object().shape({
@@ -42,7 +43,7 @@ const validationSchema = yup.object().shape({
     .required("Confirm password is required"),
 });
 
-const Register: React.FC<RegisterProps> = ({ showPage }) => {
+const Register: React.FC<RegisterProps> = ({ showPage, onClose }) => {
   const {
     control,
     handleSubmit,
@@ -64,9 +65,9 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
 
       if (result.token) {
         showMessage("Registration successful!");
+        onClose();
         localStorage.setItem("authToken", result.token);
       } else {
-        console.log(result);
         showMessage(result.error || "Something went wrong", "error");
       }
     } catch (error: unknown) {
@@ -76,7 +77,7 @@ const Register: React.FC<RegisterProps> = ({ showPage }) => {
         showMessage("An unexpected error occurred. Please try again.", 'error');
       }
     } finally {
-      setIsLoading(false); // Hide loader
+      setIsLoading(false);
     }
   };
 
