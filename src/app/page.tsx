@@ -148,7 +148,7 @@ export default function Home() {
             Edit Texture
           </StyledTitle>
           <StyledTitle level={2} color="white">
-            Edit textures, enhance models
+            Edit textures, enhance <br /> models
           </StyledTitle>
           <StyledParagraph color="white" className="mb-5 pb-3">
             Redefine 3D creativity with AI-powered textures. Upload, generate, and bring your vision to life!

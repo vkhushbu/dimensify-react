@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Container, FlexBox, PrimaryButton, StyledTitle } from "@/components";
+import {
+  Container,
+  DividerLine,
+  FlexBox,
+  PrimaryButton,
+  StyledTitle,
+} from "@/components";
 import { CustomInput } from "@/components/form-elements";
 import Format from "@/icons/format";
 import Magic from "@/icons/magic";
@@ -10,6 +16,7 @@ import styled from "styled-components";
 import { generateModel } from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
+import DragDropUpload from "@/components/drag-drop-upload";
 
 const RelativeContainer = styled.div`
   position: relative;
@@ -28,15 +35,20 @@ const CenteredText = styled.div`
 export default function Community() {
   const { showMessage } = useMessage();
   const [prompt, setPrompt] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleGenerate = async () => {
-    if (!prompt) return alert("Please enter a prompt!");
+    if (!prompt) return showMessage("Please enter a prompt!", "warning");
 
+    setLoading(true); // Start loading
     try {
       const response = await generateModel(prompt);
-      showMessage(response.message || "Job is added to the queue");
+      showMessage(response.message || "Job is added to the queue", "success");
+      setPrompt(""); // Clear input after success
     } catch {
       showMessage("Something went wrong.!", "error");
+    } finally {
+      setLoading(false); // Stop loading
     }
   };
 
@@ -64,11 +76,22 @@ export default function Community() {
                 </StyledTitle>
               </div>
 
+              <DragDropUpload
+                onFileUpload={(r) => {
+                  console.log(r);
+                }}
+              />
+
+              <div className="mt-1">
+                <DividerLine variant="solid">or</DividerLine>
+              </div>
+
               <FlexBox className="mb-3">
                 <CustomInput
-                  placeholder="Enter a prompt"
+                  placeholder="Prompt"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  disabled={loading}
                 />
               </FlexBox>
 
@@ -81,8 +104,9 @@ export default function Community() {
                   type="primary"
                   icon={<Magic />}
                   onClick={handleGenerate}
+                  disabled={loading}
                 >
-                  Generate
+                  {loading ? "Generating..." : "Generate"}
                 </PrimaryButton>
               </FlexBox>
             </FlexBox>

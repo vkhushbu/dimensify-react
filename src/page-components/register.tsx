@@ -74,7 +74,7 @@ const Register: React.FC<RegisterProps> = ({
       const result = await register(email, password, confirmPassword);
 
       if (result.token) {
-        showMessage("Registration successful!");
+        showMessage("Registration successful!", "success");
         setIsAuthenticated(true);
         onClose();
         localStorage.setItem("authToken", result.token);
@@ -134,8 +134,8 @@ const Register: React.FC<RegisterProps> = ({
             iconPosition="end"
             type="primary"
             icon={!isLoading ? <RightArrow /> : undefined}
-            loading={isLoading} // Show loader inside button
-            disabled={isLoading} // Disable button while loading
+            loading={isLoading}
+            disabled={isLoading}
           >
             {isLoading ? "Signing Up..." : "Sign Up"}
           </PrimaryButton>
