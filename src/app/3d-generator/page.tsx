@@ -13,7 +13,7 @@ import Format from "@/icons/format";
 import Magic from "@/icons/magic";
 import Image from "next/image";
 import styled from "styled-components";
-import { generateModel } from "@/services/model";
+import { generateModel, generateModelFromImage } from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
 import DragDropUpload from "@/components/drag-drop-upload";
@@ -36,19 +36,38 @@ export default function Community() {
   const { showMessage } = useMessage();
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
 
   const handleGenerate = async () => {
     if (!prompt) return showMessage("Please enter a prompt!", "warning");
 
-    setLoading(true); // Start loading
+    setLoading(true);
     try {
       const response = await generateModel(prompt);
       showMessage(response.message || "Job is added to the queue", "success");
-      setPrompt(""); // Clear input after success
+      setPrompt("");
     } catch {
       showMessage("Something went wrong.!", "error");
     } finally {
-      setLoading(false); // Stop loading
+      setLoading(false);
+    }
+  };
+
+  const handleGenerateFromImage = async () => {
+    if (!image) return showMessage("Please upload an image!", "warning");
+
+    setLoading(true);
+    try {
+      const response = await generateModelFromImage(image);
+      showMessage(
+        response.message || "Image job is added to the queue",
+        "success"
+      );
+      setImage(null);
+    } catch {
+      showMessage("Something went wrong!", "error");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -77,10 +96,23 @@ export default function Community() {
               </div>
 
               <DragDropUpload
-                onFileUpload={(r) => {
-                  console.log(r);
+                onFileUpload={(uploadedFile) => {
+                  setImage(uploadedFile);
+                  showMessage(`Selected file: ${uploadedFile.name}`, "info");
                 }}
               />
+
+              <FlexBox>
+                <PrimaryButton
+                  className="mt-3"
+                  type="primary"
+                  icon={<Magic />}
+                  onClick={handleGenerateFromImage}
+                  disabled={loading || !image}
+                >
+                  {loading ? "Uploading..." : "Generate"}
+                </PrimaryButton>
+              </FlexBox>
 
               <div className="mt-1">
                 <DividerLine variant="solid">or</DividerLine>

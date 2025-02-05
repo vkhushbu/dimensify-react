@@ -6,5 +6,6 @@ export const API = {
   FORGOT_PASSWORD: ``,
   CHANGE_PASSWORD: ``,
   UPDATE_PROFILE: ``,
-  GENERATE_MODEL: `${base}/ai/text?prompt=`
+  GENERATE_MODEL: `${base}/ai/text?prompt=`,
+  GENERATE_MODEL_FROM_IMAGE: `${base}/ai/image`
 };
