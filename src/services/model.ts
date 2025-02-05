@@ -66,3 +66,55 @@ export const generateModelFromImage = async (
     return { message: error instanceof Error ? error.message : "An unknown error occurred" };
   }
 };
+
+/**
+ * Generate a texture from a text prompt.
+ */
+export type GenerateTextureFromTextResponse = {
+  taskId?: string;
+  message?: string;
+};
+
+export const generateTextureFromText = async (
+  text: string,
+  parentTaskId: string
+): Promise<GenerateTextureFromTextResponse> => {
+  return fetcher<GenerateTextureFromTextResponse>(
+    `${API.GENERATE_TEXTURE_FROM_TEXT}?prompt=${encodeURIComponent(text)}&parentTaskId=${parentTaskId}`,
+    "POST",
+    { text, parentTaskId }
+  );
+};
+
+/**
+ * Generate a texture from an uploaded image.
+ */
+export type GenerateTextureFromImageResponse = {
+  taskId?: string;
+  message?: string;
+};
+
+export const generateTextureFromImage = async (
+  file: File,
+  parentTaskId: string
+): Promise<GenerateTextureFromImageResponse> => {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("parentTaskId", parentTaskId);
+
+
+  const response = await fetch(`${API.GENERATE_TEXTURE_FROM_IMAGE}`, {
+    method: "POST",
+    body: formData,
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("authToken") || ""}`,
+    },
+  });
+
+  if (!response.ok) {
+    const errorResponse = await response.json();
+    throw new Error(errorResponse.message || "Something went wrong");
+  }
+
+  return await response.json();
+};
