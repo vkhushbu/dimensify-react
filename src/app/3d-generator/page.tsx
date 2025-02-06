@@ -36,6 +36,7 @@ const CenteredData = styled.div`
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 100%;
   transform: translate(-50%, -50%);
 `;
 
@@ -142,7 +143,7 @@ export default function Community() {
             />
             <CenteredData>
               <ModelViewer src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" />
-              <p>3D Model will appear here</p>
+              {/* <p>3D Model will appear here</p> */}
             </CenteredData>
           </RelativeContainer>
         </FlexBox>
