@@ -14,11 +14,17 @@ import Format from "@/icons/format";
 import Magic from "@/icons/magic";
 import Image from "next/image";
 import styled from "styled-components";
-import { generateModel, generateModelFromImage, generateTextureFromText, generateTextureFromImage } from "@/services/model";
+import {
+  generateModel,
+  generateModelFromImage,
+  generateTextureFromText,
+  generateTextureFromImage,
+} from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
 import DragDropUpload from "@/components/drag-drop-upload";
 import Edit from "@/icons/edit";
+import ModelViewer from "@/components/model-viewer";
 
 const RelativeContainer = styled.div`
   position: relative;
@@ -26,12 +32,11 @@ const RelativeContainer = styled.div`
   height: 100%;
 `;
 
-const CenteredText = styled.div`
+const CenteredData = styled.div`
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  text-align: center;
 `;
 
 export default function Community() {
@@ -84,12 +89,16 @@ export default function Community() {
   };
 
   const handleGenerateTextureFromText = async () => {
-    if (!texturePrompt || !jobId) return showMessage("Enter text and generate a model first!", "warning");
+    if (!texturePrompt || !jobId)
+      return showMessage("Enter text and generate a model first!", "warning");
 
     setLoading(true);
     try {
       const response = await generateTextureFromText(texturePrompt, jobId);
-      showMessage(response.message || "Texture applied successfully!", "success");
+      showMessage(
+        response.message || "Texture applied successfully!",
+        "success"
+      );
       setTexturePrompt("");
     } catch {
       showMessage("Something went wrong!", "error");
@@ -99,12 +108,19 @@ export default function Community() {
   };
 
   const handleGenerateTextureFromImage = async () => {
-    if (!textureImage || !jobId) return showMessage("Upload an image and generate a model first!", "warning");
+    if (!textureImage || !jobId)
+      return showMessage(
+        "Upload an image and generate a model first!",
+        "warning"
+      );
 
     setLoading(true);
     try {
       const response = await generateTextureFromImage(textureImage, jobId);
-      showMessage(response.message || "Texture applied successfully!", "success");
+      showMessage(
+        response.message || "Texture applied successfully!",
+        "success"
+      );
       setTextureImage(null);
     } catch {
       showMessage("Something went wrong!", "error");
@@ -124,10 +140,13 @@ export default function Community() {
               width={621}
               alt="3D Model will appear here"
             />
-            <CenteredText>3D Model will appear here</CenteredText>
+            <CenteredData>
+              <ModelViewer src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" />
+              <p>3D Model will appear here</p>
+            </CenteredData>
           </RelativeContainer>
         </FlexBox>
-        
+
         <FlexBox $width="50%" $height="300px">
           <FlexBox $width="400" $direction="column">
             {!jobId ? (
