@@ -94,12 +94,7 @@ export default function Community() {
     try {
       const response = await generateModel(prompt);
       if (response.taskId) {
-        setJobId(response.taskId);
-        localStorage.setItem("taskId", response.taskId);
-        const interval = setInterval(() => {
-          handleGeneratedModel();
-        }, 15000);
-        setPolling(interval);
+        modelGenerationLoading(response.taskId);
         showMessage("Model request sent. Generating...", "info");
       } else {
         showMessage("Failed to generate model!", "error");
@@ -112,6 +107,15 @@ export default function Community() {
     }
   };
 
+  const modelGenerationLoading = (taskId: string) => {
+    setJobId(taskId);
+    localStorage.setItem("taskId", taskId);
+    const interval = setInterval(() => {
+      handleGeneratedModel();
+    }, 15000);
+    setPolling(interval);
+  }
+
   const handleGenerateFromImage = async () => {
     if (!image) return showMessage("Please upload an image!", "warning");
 
@@ -119,7 +123,7 @@ export default function Community() {
     try {
       const response = await generateModelFromImage(image);
       if (response.taskId) {
-        setJobId(response.taskId); // Store jobId to show texture form
+        modelGenerationLoading(response.taskId);
         showMessage("Image model generated successfully!", "success");
       } else {
         showMessage("Failed to generate model!", "error");
@@ -139,6 +143,9 @@ export default function Community() {
     setLoading(true);
     try {
       const response = await generateTextureFromText(texturePrompt, jobId);
+      if (response.taskId) {
+        modelGenerationLoading(response.taskId);
+      }
       showMessage(
         response.message || "Texture applied successfully!",
         "success"
@@ -161,6 +168,9 @@ export default function Community() {
     setLoading(true);
     try {
       const response = await generateTextureFromImage(textureImage, jobId);
+      if (response.taskId) {
+        modelGenerationLoading(response.taskId);
+      }
       showMessage(
         response.message || "Texture applied successfully!",
         "success"
@@ -208,16 +218,19 @@ export default function Community() {
 
         <FlexBox $width="50%" $height="300px">
           <FlexBox $width="400" $direction="column">
+
+            <FlexBox className="mb-3" $align="center" $gap="20">
+              <StyledTitle level={5}>
+                <Format />
+                &nbsp; Generate
+              </StyledTitle>
+
+              <PrimaryButton type="primary" size="small" icon={<Edit />} disabled={!jobId} >
+                Edit Texture
+              </PrimaryButton>
+            </FlexBox>
             {!jobId ? (
               <>
-                {/* First Form: Model Generation */}
-                <FlexBox className="mb-3" $align="center" $gap="20">
-                  <StyledTitle level={5}>
-                    <Format />
-                    &nbsp; Generate
-                  </StyledTitle>
-                </FlexBox>
-
                 <DragDropUpload
                   onFileUpload={(uploadedFile) => {
                     setImage(uploadedFile);
@@ -268,11 +281,7 @@ export default function Community() {
             ) : (
               <>
                 {/* Second Form: Texture Generation */}
-                <FlexBox className="mb-3" $align="center" $gap="20">
-                  <ClearButton type="text" icon={<Edit />}>
-                    Modify Texture
-                  </ClearButton>
-
+                <FlexBox className="mb-3" $align="center" $gap="20">                  
                   <ClearButton
                     type="text"
                     onClick={handleStartOver}
