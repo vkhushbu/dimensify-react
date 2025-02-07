@@ -2,6 +2,36 @@ import fetcher from "../utils/fetcher";
 import { API } from "@/utils";
 
 /**
+ * Get a model based on a given taskId.
+ * @returns Response assets
+ */
+export type GeneratedModelResponse = {
+  id?: string;
+  glb_zip?: string;
+  obj_zip?: string;
+  glb?: string;
+  obj?: string;
+  taskId?: string;
+  message?: string;
+};
+
+export const generatedModel = async (
+  taskId: string,
+): Promise<GeneratedModelResponse> => {
+  try {
+    const response = await fetcher<GeneratedModelResponse>(
+      `${API.GENERATED_MODEL}?taskId=${taskId}`,
+      "GET"
+    );
+
+    return response;
+  } catch (error: unknown) {
+    return { message: error instanceof Error ? error.message : "An unknown error occurred" };
+  }
+};
+
+
+/**
  * Generate a model based on a given prompt.
  * @param prompt - The prompt to generate the 3D model
  * @param showMessage - Optional function to show error messages

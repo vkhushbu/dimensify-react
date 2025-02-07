@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ClearButton,
   Container,
@@ -19,12 +19,14 @@ import {
   generateModelFromImage,
   generateTextureFromText,
   generateTextureFromImage,
+  generatedModel,
 } from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
 import DragDropUpload from "@/components/drag-drop-upload";
 import Edit from "@/icons/edit";
 import ModelViewer from "@/components/model-viewer";
+import { getGlbUrl } from "@/utils/helper";
 
 const RelativeContainer = styled.div`
   position: relative;
@@ -45,9 +47,45 @@ export default function Community() {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
-  const [jobId, setJobId] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(
+    localStorage.getItem("taskId") ?? null
+  );
+  const [glbUrl, setGlbUrl] = useState<string | null>(null);
   const [texturePrompt, setTexturePrompt] = useState("");
   const [textureImage, setTextureImage] = useState<File | null>(null);
+  const [polling, setPolling] = useState<NodeJS.Timeout | null>(null);
+
+  const handleGeneratedModel = useCallback(async () => {
+    if (!jobId) return;
+    try {
+      const response = await generatedModel(jobId);
+      if (response.glb) {
+        setGlbUrl(getGlbUrl(response.glb));
+        showMessage("Model generated successfully!", "success");
+        if (polling) clearInterval(polling);
+      } else {
+        showMessage("Failed to generate model!", "error");
+      }
+    } catch {
+      showMessage("Something went wrong!", "error");
+    } finally {
+    }
+  }, [jobId, polling, showMessage]);
+
+  useEffect(() => {
+    if (jobId) {
+      handleGeneratedModel();
+      if (!polling) {
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
+      }
+    }
+    return () => {
+      if (polling) clearInterval(polling);
+    };
+  }, [handleGeneratedModel, jobId, polling]); // Removed handleGeneratedModel to prevent infinite loop
 
   const handleGenerate = async () => {
     if (!prompt) return showMessage("Please enter a prompt!", "warning");
@@ -56,8 +94,13 @@ export default function Community() {
     try {
       const response = await generateModel(prompt);
       if (response.taskId) {
-        setJobId(response.taskId); // Store jobId to show texture form
-        showMessage("Model generated successfully!", "success");
+        setJobId(response.taskId);
+        localStorage.setItem("taskId", response.taskId);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
+        showMessage("Model request sent. Generating...", "info");
       } else {
         showMessage("Failed to generate model!", "error");
       }
@@ -130,6 +173,18 @@ export default function Community() {
     }
   };
 
+  const handleStartOver = () => {
+    setJobId(null);
+    setGlbUrl(null);
+    setPrompt("");
+    setImage(null);
+    setTexturePrompt("");
+    setTextureImage(null);
+    localStorage.removeItem("taskId");
+    if (polling) clearInterval(polling);
+    showMessage("Restarted the process!", "success");
+  };
+
   return (
     <Container className="mt-5 mb-5">
       <FlexBox $width="100%" $gap="50">
@@ -142,8 +197,11 @@ export default function Community() {
               alt="3D Model will appear here"
             />
             <CenteredData>
-              <ModelViewer src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" />
-              {/* <p>3D Model will appear here</p> */}
+              {glbUrl ? (
+                <ModelViewer src={glbUrl} />
+              ) : (
+                <p className="text-center">3D Model will appear here</p>
+              )}
             </CenteredData>
           </RelativeContainer>
         </FlexBox>
@@ -211,9 +269,15 @@ export default function Community() {
               <>
                 {/* Second Form: Texture Generation */}
                 <FlexBox className="mb-3" $align="center" $gap="20">
-                  <StyledTitle level={5}>Edit Texture</StyledTitle>
                   <ClearButton type="text" icon={<Edit />}>
                     Modify Texture
+                  </ClearButton>
+
+                  <ClearButton
+                    type="text"
+                    onClick={handleStartOver}
+                  >
+                    Start Over
                   </ClearButton>
                 </FlexBox>
 
