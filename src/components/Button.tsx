@@ -47,6 +47,11 @@ const BaseButton = styled(Button).attrs<{ $borderColor?: string }>((props) => ({
 
 export const PrimaryButton = styled(BaseButton)``;
 
+export const ClearButton = styled(BaseButton)`
+  border: 0px; 
+`;
+
+
 export const LinkButton = styled(BaseButton)<PaddingProps>`
   padding: ${({ $padding }) => ($padding ? `${$padding}` : "0")} !important;
   font-size: 14px;
