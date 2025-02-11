@@ -2,9 +2,9 @@
 
 import React from "react";
 import styled from "styled-components";
-import { PrimaryButton } from "./button";
-import { FlexBox } from "./flexbox";
-import { StyledParagraph, StyledTitle } from "./typography";
+import { PrimaryButton } from "./Button";
+import { FlexBox } from "./FlexBox";
+import { StyledParagraph, StyledTitle } from "./Typography";
 import RightArrow from "@/icons/right-arrow";
 
 const Card = styled.div`

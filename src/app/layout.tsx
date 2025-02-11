@@ -9,8 +9,8 @@ import { ConfigProvider, Layout, App as AntdApp } from "antd";
 import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import Head from "next/head";
 import { MessageProvider } from "@/context/message-context";
 
@@ -37,6 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <Head>
         <title>Dimensify</title>
+        <link rel="icon" href="/favicon.ico" />
       </Head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <AntdRegistry>

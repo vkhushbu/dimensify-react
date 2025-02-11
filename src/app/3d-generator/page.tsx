@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  ClearButton,
+  // ClearButton,
   Container,
   DividerLine,
   FlexBox,
   PrimaryButton,
-  StyledTitle,
 } from "@/components";
 import { CustomInput } from "@/components/form-elements";
 import Format from "@/icons/format";
@@ -23,7 +23,7 @@ import {
 } from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
-import DragDropUpload from "@/components/drag-drop-upload";
+import DragDropUpload, { DragDropUploadRef } from "@/components/drag-drop-upload";
 import Edit from "@/icons/edit";
 import ModelViewer from "@/components/model-viewer";
 import { getGlbUrl } from "@/utils/helper";
@@ -47,59 +47,124 @@ export default function Community() {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
-  const [jobId, setJobId] = useState<string | null>(
-    localStorage.getItem("taskId") ?? null
-  );
+  const [imagePreview, setImagePreview] = useState<string | null>(null); // Add imagePreview state
+  const [jobId, setJobId] = useState<string | null>(null);
   const [glbUrl, setGlbUrl] = useState<string | null>(null);
   const [texturePrompt, setTexturePrompt] = useState("");
   const [textureImage, setTextureImage] = useState<File | null>(null);
   const [polling, setPolling] = useState<NodeJS.Timeout | null>(null);
+  const [activeSection, setActiveSection] = useState<"generate" | "edit">("generate");
+  const [textureImagePreview, setTextureImagePreview] = useState<string | null>(null);
+  // const router = useRouter();
+  // const { imageSrc } = router.query;
+  const searchParams = useSearchParams();
+  const imageSrc = searchParams.get("imageSrc");
+
+  const jobIdRef = useRef(jobId);
+  jobIdRef.current = jobId;
+
+  const dragDropUploadRef = useRef<DragDropUploadRef>(null);
+
+  useEffect(() => {
+    if (typeof imageSrc === "string") {
+      // Fetch the image and convert it to a File object
+      fetch(imageSrc)
+        .then((response) => response.blob())
+        .then((blob) => {
+          const file = new File([blob], "uploaded-image", { type: blob.type });
+          handleFileUpload(file);
+        })
+        .catch((error) => {
+          console.error("Error fetching the image:", error);
+        });
+    }
+  }, [imageSrc]);
+
+  useEffect(() => {
+    // Ensure this code runs only on the client side
+    if (typeof window !== "undefined") {
+      const storedTaskId = localStorage.getItem("taskId");
+      setJobId(storedTaskId ?? null);
+    }
+  }, []);
 
   const handleGeneratedModel = useCallback(async () => {
-    if (!jobId) return;
+    console.log("Current jobId:", jobIdRef.current);
+    if (!jobIdRef.current) return;
     try {
-      const response = await generatedModel(jobId);
+      const response = await generatedModel(jobIdRef.current);
       if (response.glb) {
         setGlbUrl(getGlbUrl(response.glb));
         showMessage("Model generated successfully!", "success");
-        if (polling) clearInterval(polling);
+        if (polling) {
+          clearInterval(polling);
+          setPolling(null); // Clear the polling state
+        }
       } else {
-        showMessage("Failed to generate model!", "error");
+        showMessage("Model generation in progress...", "info");
       }
     } catch {
       showMessage("Something went wrong!", "error");
-    } finally {
     }
-  }, [jobId, polling, showMessage]);
+  }, [polling, showMessage]);
 
   useEffect(() => {
-    if (jobId) {
-      handleGeneratedModel();
-      if (!polling) {
-        const interval = setInterval(() => {
-          handleGeneratedModel();
-        }, 15000);
-        setPolling(interval);
-      }
+    if (jobId && !polling) {
+      const interval = setInterval(() => {
+        handleGeneratedModel();
+      }, 15000);
+      setPolling(interval);
     }
+
     return () => {
-      if (polling) clearInterval(polling);
+      if (polling) {
+        clearInterval(polling);
+      }
     };
-  }, [handleGeneratedModel, jobId, polling]); // Removed handleGeneratedModel to prevent infinite loop
+  }, [handleGeneratedModel, jobId, polling]);
+
+  const resizeImage = (
+    file: File,
+    width: number,
+    height: number,
+    callback: (resizedImage: string) => void
+  ) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new window.Image(); // Use the native Image constructor
+      img.src = event.target?.result as string;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = width;
+        canvas.height = height;
+        ctx?.drawImage(img, 0, 0, width, height);
+        const resizedImage = canvas.toDataURL("image/jpeg");
+        callback(resizedImage);
+      };
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleGenerate = async () => {
     if (!prompt) return showMessage("Please enter a prompt!", "warning");
-
     setLoading(true);
     try {
       const response = await generateModel(prompt);
       if (response.taskId) {
-        modelGenerationLoading(response.taskId);
+        setJobId(response.taskId); // Update jobId with the new taskId
+        if (typeof window !== "undefined") {
+          localStorage.setItem("taskId", response.taskId);
+        }
+        if (polling) clearInterval(polling); // Clear previous polling
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
         showMessage("Model request sent. Generating...", "info");
       } else {
         showMessage("Failed to generate model!", "error");
       }
-      setPrompt("");
     } catch {
       showMessage("Something went wrong!", "error");
     } finally {
@@ -107,28 +172,27 @@ export default function Community() {
     }
   };
 
-  const modelGenerationLoading = (taskId: string) => {
-    setJobId(taskId);
-    localStorage.setItem("taskId", taskId);
-    const interval = setInterval(() => {
-      handleGeneratedModel();
-    }, 15000);
-    setPolling(interval);
-  }
-
   const handleGenerateFromImage = async () => {
     if (!image) return showMessage("Please upload an image!", "warning");
 
     setLoading(true);
+    setPrompt("");
     try {
       const response = await generateModelFromImage(image);
       if (response.taskId) {
-        modelGenerationLoading(response.taskId);
+        setJobId(response.taskId); // Update jobId with the new taskId
+        if (typeof window !== "undefined") {
+          localStorage.setItem("taskId", response.taskId);
+        }
+        if (polling) clearInterval(polling); // Clear previous polling
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
         showMessage("Image model generated successfully!", "success");
       } else {
         showMessage("Failed to generate model!", "error");
       }
-      setImage(null);
     } catch {
       showMessage("Something went wrong!", "error");
     } finally {
@@ -143,8 +207,17 @@ export default function Community() {
     setLoading(true);
     try {
       const response = await generateTextureFromText(texturePrompt, jobId);
+      console.log("sent generate Texture request with taskId: ",jobId)
       if (response.taskId) {
-        modelGenerationLoading(response.taskId);
+        setJobId(response.taskId); // Update jobId with the new taskId
+        if (typeof window !== "undefined") {
+          localStorage.setItem("taskId", response.taskId);
+        }
+        if (polling) clearInterval(polling); // Clear previous polling
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
       }
       showMessage(
         response.message || "Texture applied successfully!",
@@ -169,7 +242,15 @@ export default function Community() {
     try {
       const response = await generateTextureFromImage(textureImage, jobId);
       if (response.taskId) {
-        modelGenerationLoading(response.taskId);
+        setJobId(response.taskId); // Update jobId with the new taskId
+        if (typeof window !== "undefined") {
+          localStorage.setItem("taskId", response.taskId);
+        }
+        if (polling) clearInterval(polling); // Clear previous polling
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 15000);
+        setPolling(interval);
       }
       showMessage(
         response.message || "Texture applied successfully!",
@@ -183,16 +264,82 @@ export default function Community() {
     }
   };
 
-  const handleStartOver = () => {
-    setJobId(null);
-    setGlbUrl(null);
-    setPrompt("");
-    setImage(null);
-    setTexturePrompt("");
-    setTextureImage(null);
-    localStorage.removeItem("taskId");
-    if (polling) clearInterval(polling);
-    showMessage("Restarted the process!", "success");
+  // const handleStartOverTexture = () => {
+  //   setJobId(null);
+  //   setGlbUrl(null);
+  //   setTexturePrompt("");
+  //   setTextureImage(null);
+  //   if (typeof window !== "undefined") {
+  //     localStorage.removeItem("taskId");
+  //   }
+  //   if (polling) clearInterval(polling);
+  //   showMessage("Restarted the process!", "success");
+  //   setActiveSection("generate");
+  // };
+
+  const handleKeyDownGenerate = () => {
+    setImage(null); // Clear the image file
+    setImagePreview(null); // Clear the image preview
+    // if (dragDropUploadRef.current) {
+    //   dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
+    // }
+  };
+
+  const handleKeyDownTextureGenerate = () => {
+    setTextureImage(null); // Clear the image file
+    setTextureImagePreview(null); // Clear the image preview
+    // if (dragDropUploadRef.current) {
+    //   dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
+    // }
+  };
+
+  const handleGenerateModel = () => {
+    if (image) {
+      handleGenerateFromImage();
+    } else if (prompt) {
+      handleGenerate();
+    } else {
+      showMessage("Please upload an image or enter a prompt!", "warning");
+    }
+  };
+
+  const handleTextureGenerateModel = () => {
+    if (textureImage) {
+      handleGenerateTextureFromImage();
+    } else if (texturePrompt) {
+      handleGenerateTextureFromText();
+    } else {
+      showMessage("Please upload an image or enter a prompt!", "warning");
+    }
+  };
+
+  const handleFileUpload = (uploadedFile: File) => {
+    setPrompt("")
+    resizeImage(uploadedFile, 200, 200, (resizedImage) => {
+      setImage(uploadedFile); // Set the original file
+      setImagePreview(resizedImage); // Set the resized image for preview
+      showMessage(`Selected file: ${uploadedFile.name}`, "info");
+    });
+  };
+
+  // const handleFileUpload = (uploadedFile: File) => {
+  //   setPrompt("");
+  //   const reader = new FileReader();
+  //   reader.onload = () => {
+  //     setImage(uploadedFile); // Set the original file
+  //     setImagePreview(reader.result as string); // Set the image preview
+  //     showMessage(`Selected file: ${uploadedFile.name}`, "info");
+  //   };
+  //   reader.readAsDataURL(uploadedFile);
+  // };
+
+  const handleTextureFileUpload = (uploadedFile: File) => {
+    setTexturePrompt("")
+    resizeImage(uploadedFile, 200, 200, (resizedImage) => {
+      setTextureImage(uploadedFile); // Set the original file
+      setTextureImagePreview(resizedImage); // Set the resized image for preview
+      showMessage(`Selected file: ${uploadedFile.name}`, "info");
+    });
   };
 
   return (
@@ -218,37 +365,35 @@ export default function Community() {
 
         <FlexBox $width="50%" $height="300px">
           <FlexBox $width="400" $direction="column">
-
             <FlexBox className="mb-3" $align="center" $gap="20">
-              <StyledTitle level={5}>
-                <Format />
-                &nbsp; Generate
-              </StyledTitle>
+              <PrimaryButton
+                type="primary"
+                size="small"
+                icon={<Format />}
+                onClick={() => setActiveSection("generate")}
+                disabled={activeSection === "generate"}
+              >
+                Generate
+              </PrimaryButton>
 
-              <PrimaryButton type="primary" size="small" icon={<Edit />} disabled={!jobId} >
+              <PrimaryButton
+                type="primary"
+                size="small"
+                icon={<Edit />}
+                onClick={() => setActiveSection("edit")}
+                disabled={activeSection === "edit" || !jobId}
+              >
                 Edit Texture
               </PrimaryButton>
             </FlexBox>
-            {!jobId ? (
+
+            {activeSection === "generate" ? (
               <>
                 <DragDropUpload
-                  onFileUpload={(uploadedFile) => {
-                    setImage(uploadedFile);
-                    showMessage(`Selected file: ${uploadedFile.name}`, "info");
-                  }}
+                  ref={dragDropUploadRef}
+                  onFileUpload={handleFileUpload} // Pass the file upload handler
+                  image={imagePreview} // Pass the image preview as a prop
                 />
-
-                <FlexBox>
-                  <PrimaryButton
-                    className="mt-3"
-                    type="primary"
-                    icon={<Magic />}
-                    onClick={handleGenerateFromImage}
-                    disabled={loading || !image}
-                  >
-                    {loading ? "Uploading..." : "Generate"}
-                  </PrimaryButton>
-                </FlexBox>
 
                 <div className="mt-1">
                   <DividerLine variant="solid">or</DividerLine>
@@ -259,71 +404,86 @@ export default function Community() {
                     placeholder="Prompt"
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
+                    onKeyDown={handleKeyDownGenerate} // Call handleKeyDown on key press
                     disabled={loading}
                   />
                 </FlexBox>
 
                 <HrLine />
 
-                <FlexBox>
-                  <PrimaryButton
-                    className="mt-3"
-                    iconPosition="start"
-                    type="primary"
-                    icon={<Magic />}
-                    onClick={handleGenerate}
-                    disabled={loading || !prompt}
-                  >
-                    {loading ? "Generating..." : "Generate"}
-                  </PrimaryButton>
-                </FlexBox>
+                {/* <FlexBox> */}
+                <PrimaryButton
+                  className="mt-3"
+                  // iconPosition="start"
+                  type="primary"
+                  icon={<Magic />}
+                  onClick={handleGenerateModel}
+                  disabled={loading || (!image && !prompt)}
+                >
+                  {loading
+                    ? image
+                      ? "Uploading..."
+                      : "Generating..."
+                    : "Generate"}
+                </PrimaryButton>
+                {/* </FlexBox> */}
               </>
             ) : (
               <>
-                {/* Second Form: Texture Generation */}
-                <FlexBox className="mb-3" $align="center" $gap="20">                  
-                  <ClearButton
-                    type="text"
-                    onClick={handleStartOver}
-                  >
+                {/* <FlexBox className="mb-3" $align="center" $gap="20">
+                  <ClearButton type="text" onClick={handleStartOverTexture}>
                     Start Over
                   </ClearButton>
-                </FlexBox>
+                </FlexBox> */}
 
-                <CustomInput
-                  placeholder="Texture prompt"
-                  value={texturePrompt}
-                  onChange={(e) => setTexturePrompt(e.target.value)}
-                  disabled={loading}
+                {/* <DragDropUpload
+                  onFileUpload={(uploadedFile: File) => {
+                    setTextureImage(uploadedFile);
+                    showMessage(`Selected file: ${uploadedFile.name}`, "info");
+                  }}
+                  image={null} // Add the image prop, even if it's null
+                /> */}
+
+                <DragDropUpload
+                  ref={dragDropUploadRef}
+                  onFileUpload={handleTextureFileUpload} // Pass the file upload handler
+                  image={textureImagePreview} 
+                  // Pass the image preview as a prop
                 />
-                <PrimaryButton
-                  className="mt-3"
-                  icon={<Magic />}
-                  type="primary"
-                  onClick={handleGenerateTextureFromText}
-                  disabled={loading || !texturePrompt}
-                >
-                  {loading ? "Processing..." : "Generate Texture from Text"}
-                </PrimaryButton>
 
                 <div className="mt-1">
                   <DividerLine variant="solid">or</DividerLine>
                 </div>
 
-                <DragDropUpload
-                  onFileUpload={(uploadedFile) => {
-                    setTextureImage(uploadedFile);
-                    showMessage(`Selected file: ${uploadedFile.name}`, "info");
+                <CustomInput
+                  placeholder="Texture prompt"
+                  value={texturePrompt}
+                  onChange={(e) => {
+                    setTexturePrompt(e.target.value);
                   }}
+                  onKeyDown={handleKeyDownTextureGenerate}
+                  disabled={loading}
                 />
+                {/* <PrimaryButton
+                  className="mt-3"
+                  icon={<Magic />}
+                  type="primary"
+                  onClick={handleGenerateTextureFromText}
+                  disabled={loading || (!texturePrompt && !textureImage)}
+                >
+                  {loading ? "Processing..." : "Generate Texture from Text"}
+                </PrimaryButton> */}
+
+
                 <PrimaryButton
                   className="mt-3"
                   icon={<Magic />}
                   type="primary"
-                  onClick={handleGenerateTextureFromImage}
-                  disabled={loading || !textureImage}
+                  onClick={handleTextureGenerateModel}
+                  // disabled={loading || (!texturePrompt && !textureImage)}
+                  disabled={ (!texturePrompt && !textureImage)}
                 >
-                  {loading ? "Processing..." : "Generate Texture from Image"}
+                  {loading ? (textureImage ? "Uploading" : "Generating..."): "Generate"}
                 </PrimaryButton>
               </>
             )}
@@ -333,3 +493,11 @@ export default function Community() {
     </Container>
   );
 }
+
+// export default function Community() {
+//   return (
+//     <Suspense fallback={<div>Loading...</div>}>
+//       <CommunityContent />
+//     </Suspense>
+//   );
+// }

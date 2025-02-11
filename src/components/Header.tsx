@@ -1,13 +1,14 @@
 import { Layout, Menu } from "antd";
 import styled from "styled-components";
 import Image from "next/image";
-import { Container } from "./container";
+import { Container } from "./Container";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import RightArrow from "@/icons/right-arrow";
 import AuthSidebar from "./auth-sidebar";
-import { FlexBox } from "./flexbox";
-import { PrimaryButton } from "./button";
+import { FlexBox } from "./FlexBox";
+import { PrimaryButton } from "./Button";
+import { Tooltip } from "antd";
 
 const AppHeader = Layout.Header;
 
@@ -70,7 +71,15 @@ const Header: React.FC = () => {
 
   const items = [
     { label: <Link href="/">Home</Link>, key: "home" },
-    { label: <Link href="/community">Community</Link>, key: "community" },
+    // { label: <Link href="/community">Community</Link>, key: "community" },
+    {
+      label: (
+        <Tooltip title="Coming Soon">
+          <Link href="#">Community</Link>
+        </Tooltip>
+      ),
+      key: "community",
+    },
     {
       label: <Link href="/3d-generator">3D Generator</Link>,
       key: "3d-generator",

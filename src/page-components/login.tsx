@@ -5,7 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { login } from "@/services";
 import { FlexBox, StyledParagraph, StyledTitle } from "@/components";
-import { PrimaryButton, LinkButton } from "@/components/button";
+import { PrimaryButton, LinkButton } from "@/components/Button";
 import { FormTextFormField } from "@/components/form-elements";
 import RightArrow from "@/icons/right-arrow";
 import styled from "styled-components";

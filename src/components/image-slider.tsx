@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import styled from "styled-components";
 
 const images = [
-  "/images/home/castle.png",
-  "/images/home/castle1.png",
+  "/images/home/fairy_tale_2_f.png",
   "/images/home/chest.png",
+  "/images/home/robot_1.png",
   "/images/home/phone.png",
   "/images/home/robot.png",
   "/images/home/train.png",

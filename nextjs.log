@@ -1,0 +1,11 @@
+nohup: ignoring input
+
+> dimensify-react@0.1.0 start
+> next start
+
+   ▲ Next.js 15.1.0
+   - Local:        http://localhost:8010
+   - Network:      http://192.168.2.214:8010
+
+ ✓ Starting...
+ ✓ Ready in 407ms

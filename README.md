@@ -14,6 +14,29 @@ pnpm dev
 bun dev
 ```
 
+if chache is stuck
+rm -rf .next
+
+npm cache clean --force
+
+or in the end reinstall
+rm -rf node_modules
+npm install
+
+build
+
+npm run build
+
+PORT=8010 npm run start
+
+nohup env PORT=8010 npm run start > nextjs.log 2>&1 &
+
+in dev mode
+PORT=8010 npm run dev
+
+
+
+
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.

@@ -4,6 +4,7 @@ import styled from "styled-components";
 // import Paid from "@/icons/paid";
 // import Favorite from "@/icons/favorite";
 import Image from "next/image";
+import Link from "next/link";
 
 const Card = styled.div`
   width: 285px;
@@ -56,34 +57,34 @@ const CardImage = styled.div`
   }
 `;
 
-const CardFooter = styled.div`
-  padding: 12px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid #e5e7eb;
-  font-family: "Inter", sans-serif;
-  font-size: 14px;
-  color: #181818;
-`;
+// const CardFooter = styled.div`
+//   padding: 12px 16px;
+//   display: flex;
+//   justify-content: space-between;
+//   align-items: center;
+//   border-top: 1px solid #e5e7eb;
+//   font-family: "Inter", sans-serif;
+//   font-size: 14px;
+//   color: #181818;
+// `;
 
-const ProfileSection = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
+// const ProfileSection = styled.div`
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+// `;
 
-const Avatar = styled.div`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: #e5e7eb;
-`;
+// const Avatar = styled.div`
+//   width: 32px;
+//   height: 32px;
+//   border-radius: 50%;
+//   background-color: #e5e7eb;
+// `;
 
-const Name = styled.span`
-  font-weight: 500;
-  color: #111827;
-`;
+// const Name = styled.span`
+//   font-weight: 500;
+//   color: #111827;
+// `;
 
 // const Likes = styled.div`
 //   display: flex;
@@ -93,8 +94,15 @@ const Name = styled.span`
 //   color: #6b7280;
 // `;
 
-const CardComponent = () => {
+interface CardProps {
+  imageSrc: string;
+  altText: string;
+  // name: string;
+}
+
+const CardComponent: React.FC<CardProps> = ({ imageSrc, altText }) => {
   return (
+    <Link href={`/3d-generator?imageSrc=${encodeURIComponent(imageSrc)}`} passHref>
     <Card>
       {/* <PriceTag>
         <Paid />
@@ -109,22 +117,23 @@ const CardComponent = () => {
         <Image
           width={184}
           height={200}
-          src="/images/avatar.png"
-          alt="John Doe"
+          src={imageSrc}
+          alt={altText}
         />
       </CardImage>
 
-      <CardFooter>
+      {/* <CardFooter>
         <ProfileSection>
           <Avatar />
           <Name>John Doe</Name>
-        </ProfileSection>
+        </ProfileSection> */}
         {/* <Likes>
           <Favorite height={17} width={20} />
           243
         </Likes> */}
-      </CardFooter>
+      {/* </CardFooter> */}
     </Card>
+    </Link>
   );
 };
 

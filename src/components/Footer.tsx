@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
-import { StyledParagraph } from "./typography";
-import { Container } from "./container";
+import { StyledParagraph } from "./Typography";
+import { Container } from "./Container";
 import Image from "next/image";
-import { FlexBox } from "./flexbox";
+import { FlexBox } from "./FlexBox";
 import Link from "next/link";
 import Facebook from "@/icons/facebook";
 import Instagram from "@/icons/instagram";

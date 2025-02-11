@@ -1,9 +1,9 @@
 "use client";
 
 import { Container, FlexBox, StyledTitle, PrimaryButton } from "@/components";
-import CardComponent from "@/components/card";
+import CardComponent from "@/components/Card";
 import { HrLine } from "@/components/common";
-import BannerComponent from "@/components/banner";
+import BannerComponent from "@/components/Banner";
 import { CustomInput } from "@/components/form-elements";
 import Vector from "@/icons/vector";
 import Trending from "@/icons/trending";
@@ -16,7 +16,12 @@ import DownArrow from "@/icons/down-arrow";
 
 export default function Community() {
   const items = Array.from({ length: 20 }, (_, index) => (
-    <CardComponent key={index} />
+    <CardComponent 
+      key={index}
+      imageSrc={`https://source.unsplash.com/random/200x200?sig=${index}`} 
+      altText={`Image ${index}`} 
+      // name={`User ${index}`} 
+    />
   ));
 
   const firstTwoCards = items.slice(0, 2);

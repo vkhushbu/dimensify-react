@@ -7,10 +7,11 @@ import {
   FlexBox,
   Container,
 } from "@/components";
-import CardComponent from "@/components/card";
+import CardComponent from "@/components/Card";
 import ImageSlider from "@/components/image-slider";
 import RightArrow from "@/icons/right-arrow";
 import styled from "styled-components";
+import Link from "next/link";
 
 const BgContainer = styled.div`
   background-image: url("/images/grid.png");
@@ -54,9 +55,10 @@ const ImageWrapper = styled.img`
 `;
 
 export default function Home() {
-  const items = Array.from({ length: 20 }, (_, index) => (
-    <CardComponent key={index} />
-  ));
+  const items = Array.from({ length: 12 }, (_, index) => {
+    const data = cardData[index % cardData.length]; // Cycle through cardData
+    return <CardComponent key={index} {...data} />;
+  });
 
   return (
     <>
@@ -72,23 +74,19 @@ export default function Home() {
             </StyledTitle>
 
             <StyledParagraph className="mb-5">
-              Dimensify is a platform for 3D creators to sell, share, and
-              collaborate on 3D assets across industries. From gaming to
-              architecture and virtual reality, our marketplace helps artists
-              monetize their work.
+              Bring ideas to life with AI-powered 3D model generation! Create and customize stunning 3D assets effortlessly. Your vision, our tools—craft without limits
             </StyledParagraph>
 
             <FlexBox $direction="row" $gap={20}>
-              {/* <PrimaryButton iconPosition="end" icon={<RightArrow />}>
-                Generate Now
-              </PrimaryButton> */}
-              <PrimaryButton
-                iconPosition="end"
-                type="primary"
-                icon={<RightArrow />}
-              >
-                Explore 3D Library
-              </PrimaryButton>
+              <Link href="/3d-generator" passHref>
+                <PrimaryButton
+                  iconPosition="end"
+                  type="primary"
+                  icon={<RightArrow />}
+                >
+                  Generate Now
+                </PrimaryButton>
+              </Link>
             </FlexBox>
           </FlexBox>
           <FlexBox $width="700" $justify="flex-end">
@@ -159,3 +157,69 @@ export default function Home() {
     </>
   );
 }
+
+const cardData = [
+  {
+    imageSrc: "/images/fairy_tale.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/chriott.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/egg.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+
+  {
+    imageSrc: "/images/home/helicopter.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/blue_sports.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+
+  {
+    imageSrc: "/images/egg2.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/castle1.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/blue_car.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/castle4.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/yellow_car.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/robot.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+  {
+    imageSrc: "/images/flower_vase.png",
+    altText: "Fairy Tale",
+    // name: "John Doe",
+  },
+ 
+];
