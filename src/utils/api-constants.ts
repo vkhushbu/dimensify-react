@@ -1,5 +1,5 @@
-// const base = "https://gen.dimensify.ai:78";
-const base = "http://localhost:8003";
+const base = "https://gen.dimensify.ai:78";
+// const base = "http://localhost:8003";
 
 export const API = {
   LOGIN: `${base}/api/v1/auth/authenticate`,
