@@ -58,28 +58,7 @@ const DragDropUpload = forwardRef<DragDropUploadRef, DragDropUploadProps>(
       [onFileUpload]
     );
 
-    // const resizeImage = (
-    //   file: File,
-    //   width: number,
-    //   height: number,
-    //   callback: (resizedImage: string) => void
-    // ) => {
-    //   const reader = new FileReader();
-    //   reader.onload = (event) => {
-    //     const img = new Image();
-    //     img.src = event.target?.result as string;
-    //     img.onload = () => {
-    //       const canvas = document.createElement("canvas");
-    //       const ctx = canvas.getContext("2d");
-    //       canvas.width = width;
-    //       canvas.height = height;
-    //       ctx?.drawImage(img, 0, 0, width, height);
-    //       const resizedImage = canvas.toDataURL("image/jpeg");
-    //       callback(resizedImage);
-    //     };
-    //   };
-    //   reader.readAsDataURL(file);
-    // };
+ 
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
       onDrop,

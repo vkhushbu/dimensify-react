@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef, Suspense} from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   // ClearButton,
@@ -34,6 +34,7 @@ const RelativeContainer = styled.div`
   height: 100%;
 `;
 
+
 const CenteredData = styled.div`
   position: absolute;
   top: 50%;
@@ -47,7 +48,7 @@ export default function Community() {
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
-  // const [imagePreview, setImagePreview] = useState<string | null>(null); // Add imagePreview state
+  const [imagePreview, setImagePreview] = useState<string | null>(null); // Add imagePreview state
   const [jobId, setJobId] = useState<string | null>(null);
   const [glbUrl, setGlbUrl] = useState<string | null>(null);
   const [texturePrompt, setTexturePrompt] = useState("");
@@ -57,88 +58,28 @@ export default function Community() {
   const [textureImagePreview, setTextureImagePreview] = useState<string | null>(null);
   // const router = useRouter();
   // const { imageSrc } = router.query;
-  // const searchParams = useSearchParams();
-  // const imageSrc = searchParams.get("imageSrc");
+  const searchParams = useSearchParams();
+  const imageSrc = searchParams.get("imageSrc");
 
   const jobIdRef = useRef(jobId);
   jobIdRef.current = jobId;
 
   const dragDropUploadRef = useRef<DragDropUploadRef>(null);
 
-  function ImageLoader() {
-    const searchParams = useSearchParams();
-    const imageSrc = searchParams.get("imageSrc");
-  
-    // const [image, setImage] = useState<File | null>(null);
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-  
-    useEffect(() => {
-      if (typeof imageSrc === "string") {
-        // Fetch the image and convert it to a File object
-        fetch(imageSrc)
-          .then((response) => response.blob())
-          .then((blob) => {
-            const file = new File([blob], "uploaded-image", { type: blob.type });
-            handleFileUpload(file);
-          })
-          .catch((error) => {
-            console.error("Error fetching the image:", error);
-          });
-      }
-    }, [imageSrc]);
-  
-    const resizeImage = (
-      file: File,
-      width: number,
-      height: number,
-      callback: (resizedImage: string) => void
-    ) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new window.Image(); // Use the native Image constructor
-        img.src = event.target?.result as string;
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
-          canvas.width = width;
-          canvas.height = height;
-          ctx?.drawImage(img, 0, 0, width, height);
-          const resizedImage = canvas.toDataURL("image/jpeg");
-          callback(resizedImage);
-        };
-      };
-      reader.readAsDataURL(file);
-    };
-  
-    const handleFileUpload = (uploadedFile: File) => {
-      resizeImage(uploadedFile, 200, 200, (resizedImage) => {
-        setImage(uploadedFile); // Set the original file
-        setImagePreview(resizedImage); // Set the resized image for preview
-      });
-    };
-  
-    return (
-      <DragDropUpload
-        onFileUpload={handleFileUpload}
-        image={imagePreview}
-      />
-    );
-  }
-
-  // useEffect(() => {
-  //   if (typeof imageSrc === "string") {
-  //     // Fetch the image and convert it to a File object
-  //     fetch(imageSrc)
-  //       .then((response) => response.blob())
-  //       .then((blob) => {
-  //         const file = new File([blob], "uploaded-image", { type: blob.type });
-  //         handleFileUpload(file);
-  //       })
-  //       .catch((error) => {
-  //         console.error("Error fetching the image:", error);
-  //       });
-  //   }
-  // }, [imageSrc]);
+  useEffect(() => {
+    if (typeof imageSrc === "string") {
+      // Fetch the image and convert it to a File object
+      fetch(imageSrc)
+        .then((response) => response.blob())
+        .then((blob) => {
+          const file = new File([blob], "uploaded-image", { type: blob.type });
+          handleFileUpload(file);
+        })
+        .catch((error) => {
+          console.error("Error fetching the image:", error);
+        });
+    }
+  }, [imageSrc]);
 
   useEffect(() => {
     // Ensure this code runs only on the client side
@@ -267,6 +208,7 @@ export default function Community() {
     setLoading(true);
     try {
       const response = await generateTextureFromText(texturePrompt, jobId);
+      console.log("sent generate Texture request with taskId: ",jobId)
       if (response.taskId) {
         setJobId(response.taskId); // Update jobId with the new taskId
         if (typeof window !== "undefined") {
@@ -335,22 +277,21 @@ export default function Community() {
   //   showMessage("Restarted the process!", "success");
   //   setActiveSection("generate");
   // };
-  // const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const handleKeyDownGenerate = () => {
     setImage(null); // Clear the image file
-    // setImagePreview(null); // Clear the image preview
-    if (dragDropUploadRef.current) {
-      dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
-    }
+    setImagePreview(null); // Clear the image preview
+    // if (dragDropUploadRef.current) {
+    //   dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
+    // }
   };
 
   const handleKeyDownTextureGenerate = () => {
     setTextureImage(null); // Clear the image file
     setTextureImagePreview(null); // Clear the image preview
-    if (dragDropUploadRef.current) {
-      dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
-    }
+    // if (dragDropUploadRef.current) {
+    //   dragDropUploadRef.current.reset(); // Reset the DragDropUpload component
+    // }
   };
 
   const handleGenerateModel = () => {
@@ -364,25 +305,34 @@ export default function Community() {
   };
 
   const handleTextureGenerateModel = () => {
-    if (image) {
+    if (textureImage) {
       handleGenerateTextureFromImage();
-    } else if (prompt) {
+    } else if (texturePrompt) {
       handleGenerateTextureFromText();
     } else {
       showMessage("Please upload an image or enter a prompt!", "warning");
     }
   };
 
+  const handleFileUpload = (uploadedFile: File) => {
+    setPrompt("")
+    resizeImage(uploadedFile, 200, 200, (resizedImage) => {
+      setImage(uploadedFile); // Set the original file
+      setImagePreview(resizedImage); // Set the resized image for preview
+      showMessage(`Selected file: ${uploadedFile.name}`, "info");
+    });
+  };
+
   // const handleFileUpload = (uploadedFile: File) => {
-  //   setPrompt("")
-  //   resizeImage(uploadedFile, 200, 200, (resizedImage) => {
+  //   setPrompt("");
+  //   const reader = new FileReader();
+  //   reader.onload = () => {
   //     setImage(uploadedFile); // Set the original file
-  //     setImagePreview(resizedImage); // Set the resized image for preview
+  //     setImagePreview(reader.result as string); // Set the image preview
   //     showMessage(`Selected file: ${uploadedFile.name}`, "info");
-  //   });
+  //   };
+  //   reader.readAsDataURL(uploadedFile);
   // };
-
-
 
   const handleTextureFileUpload = (uploadedFile: File) => {
     setTexturePrompt("")
@@ -440,16 +390,11 @@ export default function Community() {
 
             {activeSection === "generate" ? (
               <>
-                {/* <DragDropUpload
+                <DragDropUpload
                   ref={dragDropUploadRef}
                   onFileUpload={handleFileUpload} // Pass the file upload handler
                   image={imagePreview} // Pass the image preview as a prop
-                /> */}
-                <Suspense fallback={<div>Loading image...</div>}>
-                  <ImageLoader />
-                </Suspense>
-
-                
+                />
 
                 <div className="mt-1">
                   <DividerLine variant="solid">or</DividerLine>
@@ -514,7 +459,9 @@ export default function Community() {
                 <CustomInput
                   placeholder="Texture prompt"
                   value={texturePrompt}
-                  onChange={(e) => setTexturePrompt(e.target.value)}
+                  onChange={(e) => {
+                    setTexturePrompt(e.target.value);
+                  }}
                   onKeyDown={handleKeyDownTextureGenerate}
                   disabled={loading}
                 />

@@ -26,13 +26,20 @@ import { HrLine } from "@/components/common";
 import DragDropUpload, { DragDropUploadRef } from "@/components/drag-drop-upload";
 import Edit from "@/icons/edit";
 import ModelViewer from "@/components/model-viewer";
-import { getGlbUrl } from "@/utils/helper";
+import { getGlbUrl, getGlbZipUrl, getObjZipUrl } from "@/utils/helper";
+import TextureDragDrop from "@/components/texture-drag-drop";
+import { ObjFileUploader, UploadModelResponse } from "@/components/obj-file-upload";
+import DownloadCard from "@/components/download-card";
+import Download from "@/icons/download";
+
+
 
 const RelativeContainer = styled.div`
   position: relative;
   width: 100%;
   height: 100%;
 `;
+
 
 const CenteredData = styled.div`
   position: absolute;
@@ -59,6 +66,72 @@ export default function Community() {
   // const { imageSrc } = router.query;
   const searchParams = useSearchParams();
   const imageSrc = searchParams.get("imageSrc");
+
+  const [isObjUploading, setIsObjUploading] = useState(false);
+  const [showModelViewer, setShowModelViewer] = useState(true);
+  const [selectedFormat, setSelectedFormat] = useState('fbx');
+
+  // Add these state variables
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+
+  // Add these handlers
+  const handleObjUploadStart = useCallback(() => {
+    setShowModelViewer(false);
+    setTextureImage(null);
+    setTextureImagePreview(null);  // Clear texture preview
+    setGlbUrl(null);  
+    // Clear any existing polling
+    if (polling) {
+      clearInterval(polling);
+      setPolling(null);
+    }
+    setJobId(null);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("taskId");
+    }
+  }, [polling]);
+  
+  const handleGeneratedModel = useCallback(async () => {
+    console.log("Current jobId:", jobIdRef.current);
+    if (!jobIdRef.current) return;
+    try {
+      const response = await generatedModel(jobIdRef.current);
+      if (response.glb) {
+        setGlbUrl(getGlbUrl(response.glb));
+        showMessage("Model generated successfully!", "success");
+        if (polling) {
+          clearInterval(polling);
+          setPolling(null);
+        }
+      } else {
+        showMessage("Model generation in progress...", "info");
+      }
+    } catch {
+      showMessage("Something went wrong!", "error");
+    }
+  }, [polling, showMessage]);
+
+  const handleObjUploadComplete = useCallback(async (success: boolean, taskId?: string) => {
+    setLoading(false);
+    setIsObjUploading(false);
+    setShowModelViewer(true);
+    
+    if (success && taskId) {
+      showMessage("OBJ file uploaded successfully!", "success");
+      setJobId(taskId);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("taskId", taskId);
+      }
+      // Start polling for the model
+      if (polling) clearInterval(polling);
+      const interval = setInterval(() => {
+        handleGeneratedModel();
+      }, 5000);
+      setPolling(interval);
+    } else {
+      showMessage("Failed to upload OBJ file", "error");
+    }
+  }, [showMessage, polling, handleGeneratedModel]);
 
   const jobIdRef = useRef(jobId);
   jobIdRef.current = jobId;
@@ -88,31 +161,11 @@ export default function Community() {
     }
   }, []);
 
-  const handleGeneratedModel = useCallback(async () => {
-    console.log("Current jobId:", jobIdRef.current);
-    if (!jobIdRef.current) return;
-    try {
-      const response = await generatedModel(jobIdRef.current);
-      if (response.glb) {
-        setGlbUrl(getGlbUrl(response.glb));
-        showMessage("Model generated successfully!", "success");
-        if (polling) {
-          clearInterval(polling);
-          setPolling(null); // Clear the polling state
-        }
-      } else {
-        showMessage("Model generation in progress...", "info");
-      }
-    } catch {
-      showMessage("Something went wrong!", "error");
-    }
-  }, [polling, showMessage]);
-
   useEffect(() => {
     if (jobId && !polling) {
       const interval = setInterval(() => {
         handleGeneratedModel();
-      }, 15000);
+      }, 5000);
       setPolling(interval);
     }
 
@@ -159,7 +212,7 @@ export default function Community() {
         if (polling) clearInterval(polling); // Clear previous polling
         const interval = setInterval(() => {
           handleGeneratedModel();
-        }, 15000);
+        }, 5000);
         setPolling(interval);
         showMessage("Model request sent. Generating...", "info");
       } else {
@@ -187,7 +240,7 @@ export default function Community() {
         if (polling) clearInterval(polling); // Clear previous polling
         const interval = setInterval(() => {
           handleGeneratedModel();
-        }, 15000);
+        }, 5000);
         setPolling(interval);
         showMessage("Image model generated successfully!", "success");
       } else {
@@ -207,7 +260,7 @@ export default function Community() {
     setLoading(true);
     try {
       const response = await generateTextureFromText(texturePrompt, jobId);
-      console.log("sent generate Texture request with taskId: ",jobId)
+      console.log("sent generate Texture request with taskId: ", jobId)
       if (response.taskId) {
         setJobId(response.taskId); // Update jobId with the new taskId
         if (typeof window !== "undefined") {
@@ -216,7 +269,7 @@ export default function Community() {
         if (polling) clearInterval(polling); // Clear previous polling
         const interval = setInterval(() => {
           handleGeneratedModel();
-        }, 15000);
+        }, 5000);
         setPolling(interval);
       }
       showMessage(
@@ -249,7 +302,7 @@ export default function Community() {
         if (polling) clearInterval(polling); // Clear previous polling
         const interval = setInterval(() => {
           handleGeneratedModel();
-        }, 15000);
+        }, 5000);
         setPolling(interval);
       }
       showMessage(
@@ -322,16 +375,6 @@ export default function Community() {
     });
   };
 
-  // const handleFileUpload = (uploadedFile: File) => {
-  //   setPrompt("");
-  //   const reader = new FileReader();
-  //   reader.onload = () => {
-  //     setImage(uploadedFile); // Set the original file
-  //     setImagePreview(reader.result as string); // Set the image preview
-  //     showMessage(`Selected file: ${uploadedFile.name}`, "info");
-  //   };
-  //   reader.readAsDataURL(uploadedFile);
-  // };
 
   const handleTextureFileUpload = (uploadedFile: File) => {
     setTexturePrompt("")
@@ -340,6 +383,59 @@ export default function Community() {
       setTextureImagePreview(resizedImage); // Set the resized image for preview
       showMessage(`Selected file: ${uploadedFile.name}`, "info");
     });
+  };
+
+  // Update the TextureDragDrop component's onDrop to handle the response
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      const file = acceptedFiles[0];
+      
+      if (file.name.toLowerCase().endsWith('.obj')) {
+        try {
+          const response: UploadModelResponse = await ObjFileUploader.uploadFile(file, {
+            onUploadComplete: handleObjUploadComplete,
+            onUploadStart: handleObjUploadStart,
+          });
+
+          if (response.taskId) {
+            setJobId(response.taskId);
+            if (typeof window !== "undefined") {
+              localStorage.setItem("taskId", response.taskId);
+            }
+          }
+        } catch (error) {
+          console.error('Error uploading OBJ:', error);
+          showMessage("Failed to upload OBJ file", "error");
+        }
+        return;
+      }
+
+      // Handle regular texture image uploads
+      handleFileUpload(file);
+    }
+  }, [handleFileUpload, handleObjUploadStart, handleObjUploadComplete, showMessage]);
+
+  const handleDownload = async (format: string) => {
+    if (glbUrl && jobId) {
+      try {
+        const response = await generatedModel(jobId);
+        let downloadUrl;
+        
+        if (format === 'obj' && response.obj_zip) {
+          downloadUrl = getObjZipUrl(response.obj_zip);
+        } else if (format === 'glb' && response.glb_zip) {
+          downloadUrl = getGlbZipUrl(response.glb_zip);
+        }
+        
+        if (downloadUrl) {
+          window.open(downloadUrl, '_blank');
+        } else {
+          showMessage("Download URL not available", "error");
+        }
+      } catch (error) {
+        showMessage("Error downloading the file", "error");
+      }
+    }
   };
 
   return (
@@ -381,7 +477,8 @@ export default function Community() {
                 size="small"
                 icon={<Edit />}
                 onClick={() => setActiveSection("edit")}
-                disabled={activeSection === "edit" || !jobId}
+                disabled={activeSection === "edit"}
+                // disabled={activeSection === "edit" || !jobId}
               >
                 Edit Texture
               </PrimaryButton>
@@ -411,44 +508,51 @@ export default function Community() {
 
                 <HrLine />
 
-                {/* <FlexBox> */}
-                <PrimaryButton
-                  className="mt-3"
-                  // iconPosition="start"
-                  type="primary"
-                  icon={<Magic />}
-                  onClick={handleGenerateModel}
-                  disabled={loading || (!image && !prompt)}
-                >
-                  {loading
-                    ? image
-                      ? "Uploading..."
-                      : "Generating..."
-                    : "Generate"}
-                </PrimaryButton>
-                {/* </FlexBox> */}
+                <FlexBox className="mb-3" $align="center" $gap="20">
+                  <PrimaryButton
+                    className="mt-3"
+                    iconPosition="start"
+                    type="primary"
+                    icon={<Magic />}
+                    onClick={handleGenerateModel}
+                    disabled={loading || (!image && !prompt)}
+                  >
+                    {loading ? image ? "Uploading..." : "Generating..." : "Generate"}
+                  </PrimaryButton>
+                  <PrimaryButton
+                    className="mt-3 ml-2"
+                    iconPosition="start"
+                    type="primary"
+                    icon={<Download />}
+                    onClick={() => setIsDownloadOpen(true)}
+                    disabled={!glbUrl || !showModelViewer || isDownloadOpen}
+                  >
+                    Download
+                  </PrimaryButton>
+                </FlexBox>
+                <DownloadCard 
+                  onDownload={handleDownload}
+                  disabled={!glbUrl}
+                  isOpen={isDownloadOpen}
+                  onClose={() => setIsDownloadOpen(false)}
+                />
               </>
             ) : (
               <>
-                {/* <FlexBox className="mb-3" $align="center" $gap="20">
-                  <ClearButton type="text" onClick={handleStartOverTexture}>
-                    Start Over
-                  </ClearButton>
-                </FlexBox> */}
 
                 {/* <DragDropUpload
-                  onFileUpload={(uploadedFile: File) => {
-                    setTextureImage(uploadedFile);
-                    showMessage(`Selected file: ${uploadedFile.name}`, "info");
-                  }}
-                  image={null} // Add the image prop, even if it's null
-                /> */}
-
-                <DragDropUpload
                   ref={dragDropUploadRef}
                   onFileUpload={handleTextureFileUpload} // Pass the file upload handler
                   image={textureImagePreview} 
                   // Pass the image preview as a prop
+                /> */}
+                <TextureDragDrop
+                  ref={dragDropUploadRef}
+                  onFileUpload={handleTextureFileUpload}
+                  preview={textureImagePreview}
+                  onObjUploadStart={handleObjUploadStart}
+                  onObjUploadComplete={handleObjUploadComplete}
+                  showModelViewer={!!glbUrl}
                 />
 
                 <div className="mt-1">
@@ -464,27 +568,28 @@ export default function Community() {
                   onKeyDown={handleKeyDownTextureGenerate}
                   disabled={loading}
                 />
-                {/* <PrimaryButton
-                  className="mt-3"
-                  icon={<Magic />}
-                  type="primary"
-                  onClick={handleGenerateTextureFromText}
-                  disabled={loading || (!texturePrompt && !textureImage)}
-                >
-                  {loading ? "Processing..." : "Generate Texture from Text"}
-                </PrimaryButton> */}
-
-
-                <PrimaryButton
-                  className="mt-3"
-                  icon={<Magic />}
-                  type="primary"
-                  onClick={handleTextureGenerateModel}
-                  // disabled={loading || (!texturePrompt && !textureImage)}
-                  disabled={ (!texturePrompt && !textureImage)}
-                >
-                  {loading ? (textureImage ? "Uploading" : "Generating..."): "Generate"}
-                </PrimaryButton>
+                  <FlexBox className="mb-3" $align="center" $gap="20">
+                  <PrimaryButton
+                    className="mt-3"
+                    iconPosition="start"
+                    icon={<Magic />}
+                    type="primary"
+                    onClick={handleTextureGenerateModel}
+                    disabled={(!texturePrompt && !textureImage)}
+                  >
+                    {loading ? (textureImage ? "Uploading" : "Generating...") : "Generate"}
+                  </PrimaryButton>
+                  <PrimaryButton
+                    className="mt-3 ml-2"
+                    iconPosition="start"
+                    type="primary"
+                    icon={<Download />}
+                    onClick={() => setIsDownloadOpen(true)}
+                    disabled={!glbUrl || !showModelViewer || isDownloadOpen}
+                  >
+                    Download
+                  </PrimaryButton>
+                </FlexBox>
               </>
             )}
           </FlexBox>
@@ -493,11 +598,3 @@ export default function Community() {
     </Container>
   );
 }
-
-// export default function Community() {
-//   return (
-//     <Suspense fallback={<div>Loading...</div>}>
-//       <CommunityContent />
-//     </Suspense>
-//   );
-// }
