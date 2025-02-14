@@ -49,6 +49,24 @@ const CenteredData = styled.div`
   transform: translate(-50%, -50%);
 `;
 
+const ResponsiveContainer = styled(Container)`
+  @media (max-width: 768px) {
+    padding: 10px;
+  }
+`;
+
+const ResponsiveFlexBox = styled(FlexBox)`
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 30px;
+    
+    & > div {
+      width: 100% !important;
+      height: auto !important;
+    }
+  }
+`;
+
 export default function Community() {
   const { showMessage } = useMessage();
   const [prompt, setPrompt] = useState("");
@@ -439,8 +457,8 @@ export default function Community() {
   };
 
   return (
-    <Container className="mt-5 mb-5">
-      <FlexBox $width="100%" $gap="50">
+    <ResponsiveContainer className="mt-5 mb-5">
+      <ResponsiveFlexBox $width="100%" $gap="50">
         <FlexBox $width="50%" $height="300px">
           <RelativeContainer>
             <Image
@@ -594,7 +612,7 @@ export default function Community() {
             )}
           </FlexBox>
         </FlexBox>
-      </FlexBox>
-    </Container>
+      </ResponsiveFlexBox>
+    </ResponsiveContainer>
   );
 }

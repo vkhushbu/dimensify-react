@@ -17,6 +17,7 @@ const CustomAppHeader = styled(AppHeader)`
   padding: 0px;
   margin-top: 20px;
   max-width: 1200px;
+  position: relative;
 
   @media (min-width: 1200px) {
     width: 1200px;
@@ -31,17 +32,88 @@ interface NavMenuProps {
   $fontWeight?: string | number;
 }
 
+const MenuIcon = styled.div`
+  display: none;
+  cursor: pointer;
+  
+  @media (max-width: 768px) {
+    display: block;
+    padding: 10px;
+    z-index: 1000;
+    position: absolute;
+    right: 20px;
+    top: 20px;
+  }
+
+  div {
+    width: 25px;
+    height: 3px;
+    background-color: #191E2A;
+    margin: 5px 0;
+    transition: 0.4s;
+  }
+`;
+
+const MobileMenu = styled.div<{ $isOpen: boolean }>`
+  display: none;
+  
+  @media (max-width: 768px) {
+    display: ${props => props.$isOpen ? 'flex' : 'none'};
+    flex-direction: column;
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    background: white;
+    width: 200px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    z-index: 1000;
+
+    a {
+      color: #191E2A;
+      text-decoration: none;
+      
+      &:hover {
+        color: #000;
+      }
+    }
+
+    div {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      color: #191E2A;
+    }
+
+    button {
+      margin-top: 10px;
+      width: 100%;
+    }
+  }
+`;
+
+const DesktopAuthButton = styled.div`
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
 const NavMenu = styled(Menu)<NavMenuProps>`
   border-bottom: none;
   font-family: var(--font-inter);
   font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
   font-weight: ${({ $fontWeight }) => $fontWeight || 500};
   color: ${({ $color }) => $color || "#191E2A"} !important;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 `;
 
 const Header: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     // Check if user is logged in
@@ -105,26 +177,58 @@ const Header: React.FC = () => {
               defaultSelectedKeys={["home"]}
               items={items}
             />
+            <MenuIcon onClick={() => setIsMenuOpen(!isMenuOpen)}>
+              <div></div>
+              <div></div>
+              <div></div>
+            </MenuIcon>
+            <MobileMenu $isOpen={isMenuOpen}>
+              {items.map((item) => (
+                <div key={item.key} style={{ padding: '10px 0', borderBottom: '1px solid #eee' }}>
+                  {item.label}
+                </div>
+              ))}
+              {isAuthenticated ? (
+                <PrimaryButton
+                  size="small"
+                  iconPosition="end"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </PrimaryButton>
+              ) : (
+                <PrimaryButton
+                  size="small"
+                  iconPosition="end"
+                  onClick={openDrawer}
+                  icon={<RightArrow />}
+                >
+                  Login
+                </PrimaryButton>
+              )}
+            </MobileMenu>
           </FlexBox>
 
-          {isAuthenticated ? (
-            <PrimaryButton
-              size="small"
-              iconPosition="end"
-              onClick={handleLogout}
-            >
-              Logout
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              size="small"
-              iconPosition="end"
-              onClick={openDrawer}
-              icon={<RightArrow />}
-            >
-              Login
-            </PrimaryButton>
-          )}
+          <DesktopAuthButton>
+            {isAuthenticated ? (
+              <PrimaryButton
+                size="small"
+                iconPosition="end"
+                onClick={handleLogout}
+              >
+                Logout
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton
+                size="small"
+                iconPosition="end"
+                onClick={openDrawer}
+                icon={<RightArrow />}
+              >
+                Login
+              </PrimaryButton>
+            )}
+          </DesktopAuthButton>
         </FlexBox>
       </CustomAppHeader>
       <AuthSidebar
