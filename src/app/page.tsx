@@ -25,6 +25,13 @@ const ContentContainer = styled(Container)`
   min-height: 900px;
   display: flex;
   align-items: center;
+
+  @media (max-width: 768px) {
+    min-height: auto;
+    flex-direction: column;
+    padding: 20px;
+    margin-top: 80px;  // Adjust for the negative margin of BgContainer
+  }
 `;
 
 const TextImageSection = styled.div`
@@ -32,6 +39,11 @@ const TextImageSection = styled.div`
   border-radius: 32px;
   display: flex;
   margin-bottom: 72px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 20px;
+  }
 `;
 
 const TextImageSectionInner = styled.div`
@@ -48,6 +60,17 @@ const TextImageSectionInner = styled.div`
   &:last-child {
     margin-left: 25px;
   }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    margin: 10px 0;
+    padding: 20px;
+
+    &:first-child,
+    &:last-child {
+      margin: 10px 0;
+    }
+  }
 `;
 
 // const ImageWrapper = styled.img`
@@ -61,6 +84,22 @@ const ImageWrapper = styled.div`
     height: auto;
     display: block;
   }
+
+  @media (max-width: 768px) {
+    margin-top: 20px;
+  }
+`;
+
+const ResponsiveFlexBox = styled(FlexBox)`
+  @media (max-width: 768px) {
+    width: 100% !important;
+    justify-content: center;
+    margin: 20px 0;
+    
+    & > * {
+      width: 100%;
+    }
+  }
 `;
 
 export default function Home() {
@@ -73,7 +112,7 @@ export default function Home() {
     <>
       <BgContainer>
         <ContentContainer>
-          <FlexBox $width={562} $direction="column">
+          <ResponsiveFlexBox $width={562} $direction="column">
             <StyledTitle level={1} margin="0" fontWeight={700}>
               Dimensify
             </StyledTitle>
@@ -97,10 +136,10 @@ export default function Home() {
                 </PrimaryButton>
               </Link>
             </FlexBox>
-          </FlexBox>
-          <FlexBox $width="700" $justify="flex-end">
+          </ResponsiveFlexBox>
+          <ResponsiveFlexBox $width="700" $justify="flex-end">
             <ImageSlider />
-          </FlexBox>
+          </ResponsiveFlexBox>
         </ContentContainer>
       </BgContainer>
 
