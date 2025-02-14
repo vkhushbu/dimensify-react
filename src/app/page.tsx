@@ -50,8 +50,17 @@ const TextImageSectionInner = styled.div`
   }
 `;
 
-const ImageWrapper = styled.img`
+// const ImageWrapper = styled.img`
+//   width: 100%;
+// `;
+const ImageWrapper = styled.div`
   width: 100%;
+  
+  img, video {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
 `;
 
 export default function Home() {
@@ -131,14 +140,19 @@ export default function Home() {
           </StyledTitle>
 
           <StyledTitle level={2} color="white">
-            Cast your spell and <br /> watch
+            Cast your spell and <br /> watch your ideas <br />come to life!
           </StyledTitle>
 
           <StyledParagraph color="white" className="mb-5 pb-3">
-            With Dimensify&apos;s Text or Image to 3D transform simple text prompts or 2D images into stunning 3D models.
+            With Dimensify transform simple text prompts and 2D images into stunning 3D models.
           </StyledParagraph>
 
-          <ImageWrapper src="/images/text-to-3d.png" alt="Text to 3D" />
+          <ImageWrapper>
+            <video autoPlay loop muted playsInline>
+              <source src="/videos/image203dV2.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </ImageWrapper>
         </TextImageSectionInner>
 
         <TextImageSectionInner>
@@ -146,12 +160,17 @@ export default function Home() {
             Edit Texture
           </StyledTitle>
           <StyledTitle level={2} color="white">
-            Edit textures, enhance <br /> models
+          Shape your vision! <br />Turn text and images into <br />stunning textures!
           </StyledTitle>
           <StyledParagraph color="white" className="mb-5 pb-3">
             Redefine 3D creativity with AI-powered textures. Upload, generate, and bring your vision to life!
           </StyledParagraph>
-          <ImageWrapper src="/images/image-to-3d.png" alt="Text to 3D" />
+          <ImageWrapper>
+            <video autoPlay loop muted playsInline>
+              <source src="/videos/movie4Texture.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </ImageWrapper>
         </TextImageSectionInner>
       </TextImageSection>
     </>
