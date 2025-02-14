@@ -13,6 +13,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Head from "next/head";
 import { MessageProvider } from "@/context/message-context";
+import { useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const interFont = Inter({
   variable: "--font-inter",
@@ -33,6 +36,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const token = searchParams.get('token');
+    
+    if (token) {
+      localStorage.setItem('authToken', token);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [searchParams]);
+
+  console.log("Client ID:", process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+
   return (
     <html lang="en">
       <Head>
@@ -40,24 +56,26 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
-        <AntdRegistry>
-          <ConfigProvider theme={theme}>
-            <StyledComponentsRegistry>
-              <ThemeProvider theme={theme}>
-                <AntdApp>
-                  <MessageProvider>
-                    {" "}
-                    <AppLayout>
-                      <Header />
-                      {children}
-                      <Footer />
-                    </AppLayout>
-                  </MessageProvider>
-                </AntdApp>
-              </ThemeProvider>
-            </StyledComponentsRegistry>
-          </ConfigProvider>
-        </AntdRegistry>
+        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
+          <AntdRegistry>
+            <ConfigProvider theme={theme}>
+              <StyledComponentsRegistry>
+                <ThemeProvider theme={theme}>
+                  <AntdApp>
+                    <MessageProvider>
+                      {" "}
+                      <AppLayout>
+                        <Header />
+                        {children}
+                        <Footer />
+                      </AppLayout>
+                    </MessageProvider>
+                  </AntdApp>
+                </ThemeProvider>
+              </StyledComponentsRegistry>
+            </ConfigProvider>
+          </AntdRegistry>
+        </GoogleOAuthProvider>
       </body>
     </html>
   );

@@ -185,3 +185,7 @@ export const updateUserProfile = async (
     return { error: "An unknown error occurred" };
   }
 };
+
+export const handleGoogleLogin = async () => {
+  window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google`;
+};

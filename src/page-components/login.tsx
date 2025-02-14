@@ -10,6 +10,9 @@ import { FormTextFormField } from "@/components/form-elements";
 import RightArrow from "@/icons/right-arrow";
 import styled from "styled-components";
 import { useMessage } from "@/context/message-context";
+import GoogleLogo from "@/icons/google";
+import { DividerLine } from "@/components";
+import { GoogleLogin } from '@react-oauth/google';
 
 type LoginFormValues = {
   email: string;
@@ -83,6 +86,30 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    try {
+      // This is where the token is sent to your backend
+      const response = await fetch('https://gen.dimensify.ai:78/api/v1/auth/google/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: credentialResponse.credential
+        })
+      });
+      
+      const data = await response.json();
+      if (data.token) {
+        localStorage.setItem('authToken', data.token);
+        setIsAuthenticated(true);
+        onClose();
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
   return (
     <>
       <FlexBox $direction="column" $gap={10}>
@@ -125,24 +152,20 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
             iconPosition="end"
             type="primary"
             icon={!isLoading ? <RightArrow /> : undefined}
-            loading={isLoading} // Show loader inside button
-            disabled={isLoading} // Disable button while loading
+            loading={isLoading}
+            disabled={isLoading}
           >
             {isLoading ? "Logging in..." : "Submit"}
           </PrimaryButton>
 
-          {/* <div className="mt-3">
+          <div className="mt-3">
             <DividerLine variant="solid">or sign up with</DividerLine>
-          </div> */}
+          </div>
 
-          {/* <PrimaryButton
-            block
-            $borderColor="grey"
-            iconPosition="start"
-            icon={<GoogleLogo width={16} height={16} />}
-          >
-            Google
-          </PrimaryButton> */}
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => console.log('Login Failed')}
+          />
 
           <FlexBox
             $direction="row"
