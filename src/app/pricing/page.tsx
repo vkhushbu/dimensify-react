@@ -1,0 +1,246 @@
+"use client";
+import { Container, FlexBox, StyledTitle, StyledParagraph } from "@/components";
+import { PrimaryButton } from "@/components/Button";
+import styled from "styled-components";
+import { useEffect, useState } from "react";
+import AuthSidebar from "@/components/auth-sidebar";
+import { useRouter } from 'next/navigation';
+import { API } from "@/utils";
+
+const PricingCard = styled.div`
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  width: 300px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+  }
+`;
+
+const Price = styled.div`
+  font-size: 36px;
+  font-weight: 700;
+  color: ${props => props.theme.token.colorPrimary};
+  margin: 16px 0;
+`;
+
+const FeatureList = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+
+  li {
+    padding: 8px 0;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &:before {
+      content: "✓";
+      color: ${props => props.theme.token.colorPrimary};
+    }
+  }
+`;
+
+const TitleContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const PlanStatus = styled.span`
+  color: #10b981;
+  font-weight: 600;
+  font-size: 14px;
+`;
+
+const PricingPage = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [activePlan, setActivePlan] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const token = localStorage.getItem("authToken");
+    setIsAuthenticated(!!token);
+    // Get active plan from localStorage
+    const savedPlan = localStorage.getItem("activePlan");
+    console.log('Loading saved plan from localStorage:', savedPlan);
+    if (savedPlan) {
+      setActivePlan(savedPlan);
+    }
+  }, []);
+
+  useEffect(() => {
+    const checkPlanParam = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const plan = urlParams.get('plan');
+      console.log('Current plan from URL:', plan); // Debug log
+      if (plan) {
+        console.log('Setting active plan:', plan); // Debug log
+        setActivePlan(plan);
+        localStorage.setItem("activePlan", plan);
+      }
+    };
+
+    checkPlanParam();
+    
+    // Add event listener for URL changes
+    window.addEventListener('popstate', checkPlanParam);
+    return () => window.removeEventListener('popstate', checkPlanParam);
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      console.log('Setting up EventSource');
+      const events = new EventSource('/api/payment-events');
+      
+      events.onopen = () => {
+        console.log('EventSource connection opened');
+      };
+      
+      events.onmessage = (event) => {
+        console.log('Received event:', event.data);
+        try {
+          const data = JSON.parse(event.data);
+          if (data.plan) {
+            console.log('Setting active plan to:', data.plan);
+            // First set in localStorage
+            localStorage.setItem("activePlan", data.plan);
+            // Then update state
+            setActivePlan(data.plan);
+            // Remove the reload as it might interrupt the state update
+            // window.location.reload();
+          }
+        } catch (error) {
+          console.error('Error parsing event data:', error);
+        }
+      };
+
+      events.onerror = (error) => {
+        console.error('EventSource error:', error);
+        // Try to reconnect
+        setTimeout(() => {
+          events.close();
+          new EventSource('/api/payment-events');
+        }, 1000);
+      };
+
+      // Keep connection alive
+      const keepAlive = setInterval(() => {
+        if (events.readyState === EventSource.CLOSED) {
+          events.close();
+          new EventSource('/api/payment-events');
+        }
+      }, 30000);
+
+      return () => {
+        console.log('Cleaning up EventSource');
+        clearInterval(keepAlive);
+        events.close();
+      };
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    console.log('Current activePlan:', activePlan); // Debug log
+  }, [activePlan]);
+
+  const handleGetStarted = async (planId: string) => {
+    if (!isAuthenticated) {
+      setDrawerVisible(true);
+    } else {
+      // Store the selected plan
+      localStorage.setItem("selectedPlan", planId);
+      const checkoutUrl = new URL('https://buy.stripe.com/test_bIY172erm2Hp1ZScMM');
+      const successUrl = encodeURIComponent(`${window.location.origin}/pricing?plan=${planId}`);
+      checkoutUrl.searchParams.append('success_url', successUrl);
+      checkoutUrl.searchParams.append('cancel_url', `${window.location.origin}/pricing`);
+      window.open(checkoutUrl.toString(), '_blank');
+    }
+  };
+
+  return (
+    <Container className="mt-5 mb-5">
+      <FlexBox $direction="column" $align="center" className="mb-5">
+        <StyledTitle level={2}>Choose Your Plan</StyledTitle>
+        <StyledParagraph>
+          Select the perfect plan for your 3D generation needs
+        </StyledParagraph>
+      </FlexBox>
+
+      <FlexBox $justify="center" $gap="32">
+        {/* Spark Plan */}
+        <PricingCard>
+          <TitleContainer>
+            <StyledTitle level={3}>Spark</StyledTitle>
+            {activePlan === 'spark' && <PlanStatus>(Active)</PlanStatus>}
+          </TitleContainer>
+          <Price>$2</Price>
+          <StyledParagraph>Perfect for getting started</StyledParagraph>
+          <FeatureList>
+            <li>10 Credits (=5 Generations)</li>
+            <li>Model Generations</li>
+            <li>Texture Generations</li>
+          </FeatureList>
+          <PrimaryButton 
+            block 
+            size="large" 
+            onClick={() => handleGetStarted('spark')}
+            target="_blank"
+          >
+            Get Started
+          </PrimaryButton>
+        </PricingCard>
+
+        {/* Ignite Plan */}
+        <PricingCard>
+          <TitleContainer>
+            <StyledTitle level={3}>Ignite</StyledTitle>
+            {activePlan === 'ignite' && <PlanStatus>(Active)</PlanStatus>}
+          </TitleContainer>
+          <Price>$5</Price>
+          <StyledParagraph>For growing businesses</StyledParagraph>
+          <FeatureList>
+            <li>10 Credits (=10 Generations)</li>
+            <li>Model Generations</li>
+            <li>Texture Generations</li>
+          </FeatureList>
+          <PrimaryButton block size="large" type="primary" onClick={() => handleGetStarted('ignite')}>
+            Get Started
+          </PrimaryButton>
+        </PricingCard>
+
+        {/* Blaze Plan */}
+        <PricingCard>
+          <TitleContainer>
+            <StyledTitle level={3}>Blaze</StyledTitle>
+            {activePlan === 'blaze' && <PlanStatus>(Active)</PlanStatus>}
+          </TitleContainer>
+          <Price>$10</Price>
+          <StyledParagraph>For power users</StyledParagraph>
+          <FeatureList>
+            <li>20 Credits (=10 Generations)</li>
+            <li>Model Generations</li>
+            <li>Texture Generations</li>
+          </FeatureList>
+          <PrimaryButton block size="large" onClick={() => handleGetStarted('blaze')}>
+            Get Started
+          </PrimaryButton>
+        </PricingCard>
+      </FlexBox>
+
+      <AuthSidebar
+        open={drawerVisible}
+        onClose={() => setDrawerVisible(false)}
+        setIsAuthenticated={setIsAuthenticated}
+      />
+    </Container>
+  );
+};
+
+export default PricingPage; 

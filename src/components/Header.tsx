@@ -73,6 +73,8 @@ const MobileMenu = styled.div<{ $isOpen: boolean }>`
     a {
       color: #191E2A;
       text-decoration: none;
+      width: 100%;
+      display: block;
       
       &:hover {
         color: #000;
@@ -83,6 +85,9 @@ const MobileMenu = styled.div<{ $isOpen: boolean }>`
       padding: 10px 0;
       border-bottom: 1px solid #eee;
       color: #191E2A;
+      white-space: nowrap;
+      overflow: visible;
+      width: 100%;
     }
 
     button {
@@ -104,6 +109,12 @@ const NavMenu = styled(Menu)<NavMenuProps>`
   font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
   font-weight: ${({ $fontWeight }) => $fontWeight || 500};
   color: ${({ $color }) => $color || "#191E2A"} !important;
+  min-width: 500px;
+  
+  .ant-menu-item {
+    padding: 0 20px;
+    white-space: nowrap;
+  }
 
   @media (max-width: 768px) {
     display: none;
@@ -143,7 +154,8 @@ const Header: React.FC = () => {
 
   const items = [
     { label: <Link href="/">Home</Link>, key: "home" },
-    // { label: <Link href="/community">Community</Link>, key: "community" },
+    { label: <Link href="/3d-generator">3D Generator</Link>, key: "3d-generator" },
+    { label: <Link href="/pricing">Pricing</Link>, key: "pricing" },
     {
       label: (
         <Tooltip title="Coming Soon">
@@ -152,17 +164,13 @@ const Header: React.FC = () => {
       ),
       key: "community",
     },
-    {
-      label: <Link href="/3d-generator">3D Generator</Link>,
-      key: "3d-generator",
-    },
   ];
 
   return (
     <Container>
       <CustomAppHeader>
         <FlexBox $justify="space-between" $align="center">
-          <FlexBox $align="center" $gap={20}>
+          <FlexBox $align="center" $gap={20} data-menu-container="true">
             <Link href="/">
               <Logo
                 src="/images/logo.png"
