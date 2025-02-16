@@ -6,6 +6,7 @@ export const API = {
   LOGIN: `${backendBase}/api/v1/auth/authenticate`,
   REGISTER: `${backendBase}/api/v1/auth/register`,
   PROFILE: `${backendBase}/profile`,
+  GOOGLE_VERIFY: `${backendBase}/api/v1/auth/google/verify`,
   FORGOT_PASSWORD: ``,
   CHANGE_PASSWORD: ``,
   UPDATE_PROFILE: ``,

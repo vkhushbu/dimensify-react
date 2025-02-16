@@ -158,32 +158,29 @@ const Header: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated && pathname === '/3d-generator') {
-      const authToken = localStorage.getItem('authToken');
-      console.log('Fetching profile with token:', authToken);
-      
-      // Get generations count from profile endpoint
-      fetch(`${API.backendBase}/profile`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
+    const fetchGenerationsCount = async () => {
+      const token = localStorage.getItem("authToken");
+      if (token && pathname === '/3d-generator') {
+        try {
+          const response = await fetch(`${API.backendBase}/profile`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await response.json();
+          if (data.data?.generationLeft !== undefined) {
+            setGenerationsLeft(data.data.generationLeft);
+          }
+        } catch (error) {
+          console.error('Error fetching generations count:', error);
         }
-      })
-      .then(res => {
-        console.log('Profile response status:', res.status);
-        return res.json();
-      })
-      .then(data => {
-        console.log('Profile response:', data);
-        if (data.data?.generationLeft) {
-          setGenerationsLeft(data.data.generationLeft);
-        }
-      })
-      .catch(error => console.error('Error fetching profile:', error));
+      } else {
+        setGenerationsLeft(null);
+      }
+    };
 
-    } else {
-      setGenerationsLeft(null);
-    }
-  }, [isAuthenticated, pathname]);
+    fetchGenerationsCount();
+  }, [pathname, isAuthenticated]);
 
   useEffect(() => {
     document.body.style.overflow = drawerVisible ? "hidden" : "auto";
@@ -192,11 +189,30 @@ const Header: React.FC = () => {
     };
   }, [drawerVisible]);
 
+  useEffect(() => {
+    const handleGenerationsUpdate = (event: CustomEvent) => {
+      setGenerationsLeft(event.detail);
+    };
+
+    window.addEventListener('updateGenerations', handleGenerationsUpdate as EventListener);
+
+    return () => {
+      window.removeEventListener('updateGenerations', handleGenerationsUpdate as EventListener);
+    };
+  }, []);
+
   const openDrawer = () => setDrawerVisible(true);
   const closeDrawer = () => setDrawerVisible(false);
   const handleLogout = () => {
     localStorage.removeItem("authToken");
+    localStorage.removeItem("taskId"); // Clear any ongoing tasks
     setIsAuthenticated(false);
+    // Clear any ongoing polling intervals
+    const existingPolling = localStorage.getItem('pollingInterval');
+    if (existingPolling) {
+      clearInterval(parseInt(existingPolling));
+      localStorage.removeItem('pollingInterval');
+    }
   };
 
   const items = [

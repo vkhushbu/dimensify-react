@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -13,6 +13,8 @@ import { useMessage } from "@/context/message-context";
 import GoogleLogo from "@/icons/google";
 import { DividerLine } from "@/components";
 import { GoogleLogin } from '@react-oauth/google';
+import { API } from "@/utils/api-constants";
+import { Alert } from 'antd';
 
 type LoginFormValues = {
   email: string;
@@ -27,6 +29,16 @@ const ForgotPasswordLink = styled(LinkButton)`
   position: absolute;
   right: 0px;
   top: -10px;
+`;
+
+const StyledAlert = styled(Alert)`
+  margin: 16px 0;
+  border-radius: 8px;
+  
+  .ant-alert-message {
+    color: #ff4d4f;
+    font-size: 14px;
+  }
 `;
 
 interface LoginProps {
@@ -65,6 +77,17 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
 
   const { showMessage } = useMessage();
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setErrorMessage(null);
+    return () => setErrorMessage(null);
+  }, []);
+
+  const handleShowPage = (page: "login" | "register" | "change-password" | "forgot-password" | "edit-profile") => {
+    setErrorMessage(null);
+    showPage(page);
+  };
 
   const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
     setIsLoading(true);
@@ -73,6 +96,7 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
       const result = await login(email, password);
       if (result.token) {
         localStorage.setItem("authToken", result.token);
+        setErrorMessage(null);
         showMessage("Login successfully.!");
         setIsAuthenticated(true);
         onClose();
@@ -88,8 +112,7 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
     try {
-      // This is where the token is sent to your backend
-      const response = await fetch('https://gen.dimensify.ai:78/api/v1/auth/google/verify', {
+      const response = await fetch(API.GOOGLE_VERIFY, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -100,13 +123,20 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
       });
       
       const data = await response.json();
+      console.log('Google auth response:', data);
+
       if (data.token) {
         localStorage.setItem('authToken', data.token);
         setIsAuthenticated(true);
+        setErrorMessage(null);
         onClose();
+      } else {
+        console.error('Google auth failed:', data);
+        setErrorMessage(data.error || "Google login failed");
       }
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Google auth error:', error);
+      setErrorMessage("An error occurred during Google login");
     }
   };
 
@@ -116,6 +146,16 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
         <StyledTitle level={3} margin="0" fontWeight={700}>
           Login
         </StyledTitle>
+
+        {errorMessage && (
+          <StyledAlert
+            message={errorMessage}
+            type="error"
+            showIcon
+            closable
+            onClose={() => setErrorMessage(null)}
+          />
+        )}
 
         <StyledParagraph className="m-0">
           Welcome back. Enter your credentials to access your account
@@ -139,7 +179,7 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
             />
             <ForgotPasswordLink
               type="link"
-              onClick={() => showPage("forgot-password")}
+              onClick={() => handleShowPage("forgot-password")}
             >
               Forgot Password
             </ForgotPasswordLink>
@@ -158,15 +198,6 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
             {isLoading ? "Logging in..." : "Submit"}
           </PrimaryButton>
 
-          <div className="mt-3">
-            <DividerLine variant="solid">or sign up with</DividerLine>
-          </div>
-
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => console.log('Login Failed')}
-          />
-
           <FlexBox
             $direction="row"
             className="mt-3"
@@ -181,11 +212,20 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
               type="link"
               $borderColor="white"
               $padding={"0px 0px 0px 10px"}
-              onClick={() => showPage("register")}
+              onClick={() => handleShowPage("register")}
             >
               Sign Up Here
             </LinkButton>
           </FlexBox>
+
+          <div className="mt-3">
+            <DividerLine variant="solid">or sign up with</DividerLine>
+          </div>
+
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => console.log('Login Failed')}
+          />
         </form>
       </FlexBox>
     </>
