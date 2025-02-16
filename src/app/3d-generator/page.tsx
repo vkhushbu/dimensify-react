@@ -34,7 +34,7 @@ import Download from "@/icons/download";
 import { checkCredits } from "@/utils/check-credits";
 import { checkAuth } from '@/utils/auth-check';
 import { notification, App, Spin } from 'antd';
-import { LoadingOutlined } from '@ant-design/icons';
+import { LoadingOutlined, DeleteOutlined } from '@ant-design/icons';
 import { API } from "@/utils";
 
 
@@ -78,6 +78,29 @@ const SpinnerContainer = styled.div`
   align-items: center;
   gap: 12px;
   color: ${props => props.theme.token.colorPrimary};
+`;
+
+const DeleteButton = styled.button`
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 59, 48, 0.8);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s;
+
+  &:hover {
+    background: rgba(255, 59, 48, 1);
+    transform: scale(1.1);
+  }
 `;
 
 export default function Community() {
@@ -333,13 +356,18 @@ export default function Community() {
       const response = await generateTextureFromText(texturePrompt, jobId);
       console.log("sent generate Texture request with taskId: ", jobId)
       if (response.taskId) {
-        setJobId(response.taskId); // Update jobId with the new taskId
+        setJobId(response.taskId);
         localStorage.setItem("taskId", response.taskId);
-        // Don't start polling automatically
-        showMessage(
-          response.message || "Texture applied successfully!",
-          "success"
-        );
+        
+        // Start polling for model updates
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
+        localStorage.setItem('pollingInterval', interval.toString());
+        
+        showMessage("Texture request sent. Generating...", "info");
         setTexturePrompt("");
       }
     } catch {
@@ -351,22 +379,24 @@ export default function Community() {
 
   const handleGenerateTextureFromImage = async () => {
     if (!textureImage || !jobId)
-      return showMessage(
-        "Upload an image and generate a model first!",
-        "warning"
-      );
+      return showMessage("Upload an image and generate a model first!", "warning");
 
     setLoading(true);
     try {
       const response = await generateTextureFromImage(textureImage, jobId);
       if (response.taskId) {
-        setJobId(response.taskId); // Update jobId with the new taskId
+        setJobId(response.taskId);
         localStorage.setItem("taskId", response.taskId);
-        // Don't start polling automatically
-        showMessage(
-          response.message || "Texture applied successfully!",
-          "success"
-        );
+        
+        // Start polling for model updates
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
+        localStorage.setItem('pollingInterval', interval.toString());
+        
+        showMessage("Texture request sent. Generating...", "info");
         setTextureImage(null);
       }
     } catch {
@@ -473,6 +503,13 @@ export default function Community() {
       } else {
         await handleGenerateTextureFromText();
       }
+      // Add polling here, similar to handleGenerateModel
+      if (polling) clearInterval(polling);
+      const interval = setInterval(() => {
+        handleGeneratedModel();
+      }, 5000);
+      setPolling(interval);
+      localStorage.setItem('pollingInterval', interval.toString());
     } catch (error) {
       showMessage("Something went wrong!", "error");
     } finally {
@@ -566,7 +603,25 @@ export default function Community() {
               />
               <CenteredData>
                 {glbUrl ? (
-                  <ModelViewer src={glbUrl} />
+                  <RelativeContainer>
+                    <ModelViewer src={glbUrl} />
+                    {activeSection === "edit" && (
+                      <DeleteButton
+                        onClick={() => {
+                          setGlbUrl(null);
+                          setJobId(null);
+                          localStorage.removeItem("taskId");
+                          if (polling) {
+                            clearInterval(polling);
+                            setPolling(null);
+                          }
+                          showMessage("Model cleared", "info");
+                        }}
+                      >
+                        <DeleteOutlined style={{ fontSize: '16px' }} />
+                      </DeleteButton>
+                    )}
+                  </RelativeContainer>
                 ) : jobId ? (
                   <SpinnerContainer>
                     <Spin 
