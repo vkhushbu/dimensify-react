@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const token = searchParams.get('token');
+  if (token) {
+    global.authToken = token;
+  }
+
   const stream = new ReadableStream({
     start(controller) {
       // Store this controller in a global map to be used by webhook

@@ -97,24 +97,26 @@ const PricingPage = () => {
   useEffect(() => {
     if (isAuthenticated) {
       console.log('Setting up EventSource');
-      const events = new EventSource('/api/payment-events');
+      const authToken = localStorage.getItem('authToken');
+      
+      // Pass token as URL parameter
+      const events = new EventSource(`/api/payment-events?token=${authToken}`);
       
       events.onopen = () => {
-        console.log('EventSource connection opened');
+        console.log('EventSource connection opened with token:', authToken);
       };
       
       events.onmessage = (event) => {
         console.log('Received event:', event.data);
         try {
           const data = JSON.parse(event.data);
-          if (data.plan) {
-            console.log('Setting active plan to:', data.plan);
-            // First set in localStorage
-            localStorage.setItem("activePlan", data.plan);
-            // Then update state
+          if (data.plan && data.isNewPlan) {
+            console.log('Setting new active plan to:', data.plan);
             setActivePlan(data.plan);
-            // Remove the reload as it might interrupt the state update
-            // window.location.reload();
+            localStorage.setItem("activePlan", data.plan);
+            
+            // Force reload to show new plan status
+            window.location.reload();
           }
         } catch (error) {
           console.error('Error parsing event data:', error);
@@ -154,13 +156,29 @@ const PricingPage = () => {
     if (!isAuthenticated) {
       setDrawerVisible(true);
     } else {
-      // Store the selected plan
-      localStorage.setItem("selectedPlan", planId);
-      const checkoutUrl = new URL('https://buy.stripe.com/test_bIY172erm2Hp1ZScMM');
-      const successUrl = encodeURIComponent(`${window.location.origin}/pricing?plan=${planId}`);
-      checkoutUrl.searchParams.append('success_url', successUrl);
-      checkoutUrl.searchParams.append('cancel_url', `${window.location.origin}/pricing`);
-      window.open(checkoutUrl.toString(), '_blank');
+      const authToken = localStorage.getItem('authToken');
+      if (!authToken) return;
+
+      try {
+        // Create a checkout session with metadata
+        const response = await fetch('/api/create-checkout-session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            planId,
+            authToken,
+          }),
+        });
+
+        const { url } = await response.json();
+        if (url) {
+          window.open(url, '_blank');
+        }
+      } catch (error) {
+        console.error('Error creating checkout session:', error);
+      }
     }
   };
 

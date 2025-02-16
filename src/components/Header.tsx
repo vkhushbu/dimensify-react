@@ -9,6 +9,9 @@ import AuthSidebar from "./auth-sidebar";
 import { FlexBox } from "./FlexBox";
 import { PrimaryButton } from "./Button";
 import { Tooltip } from "antd";
+import { FaMagic } from 'react-icons/fa';
+import { API } from "@/utils";
+import { usePathname } from 'next/navigation';
 
 const AppHeader = Layout.Header;
 
@@ -121,29 +124,66 @@ const NavMenu = styled(Menu)<NavMenuProps>`
   }
 `;
 
+const GenerationsCounter = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 32px;
+  color: ${props => props.theme.token.colorPrimary};
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  cursor: help;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+  }
+
+  svg {
+    font-size: 18px;
+  }
+`;
+
 const Header: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [generationsLeft, setGenerationsLeft] = useState<number | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    // Check if user is logged in
     const token = localStorage.getItem("authToken");
     setIsAuthenticated(!!token);
   }, []);
 
-  const openDrawer = () => {
-    setDrawerVisible(true);
-  };
+  useEffect(() => {
+    if (isAuthenticated && pathname === '/3d-generator') {
+      const authToken = localStorage.getItem('authToken');
+      console.log('Fetching profile with token:', authToken);
+      
+      // Get generations count from profile endpoint
+      fetch(`${API.backendBase}/profile`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      })
+      .then(res => {
+        console.log('Profile response status:', res.status);
+        return res.json();
+      })
+      .then(data => {
+        console.log('Profile response:', data);
+        if (data.data?.generationLeft) {
+          setGenerationsLeft(data.data.generationLeft);
+        }
+      })
+      .catch(error => console.error('Error fetching profile:', error));
 
-  const closeDrawer = () => {
-    setDrawerVisible(false);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("authToken"); // Remove token from storage
-    setIsAuthenticated(false); // Update state
-  };
+    } else {
+      setGenerationsLeft(null);
+    }
+  }, [isAuthenticated, pathname]);
 
   useEffect(() => {
     document.body.style.overflow = drawerVisible ? "hidden" : "auto";
@@ -151,6 +191,13 @@ const Header: React.FC = () => {
       document.body.style.overflow = "auto";
     };
   }, [drawerVisible]);
+
+  const openDrawer = () => setDrawerVisible(true);
+  const closeDrawer = () => setDrawerVisible(false);
+  const handleLogout = () => {
+    localStorage.removeItem("authToken");
+    setIsAuthenticated(false);
+  };
 
   const items = [
     { label: <Link href="/">Home</Link>, key: "home" },
@@ -217,26 +264,40 @@ const Header: React.FC = () => {
             </MobileMenu>
           </FlexBox>
 
-          <DesktopAuthButton>
-            {isAuthenticated ? (
-              <PrimaryButton
-                size="small"
-                iconPosition="end"
-                onClick={handleLogout}
+          <FlexBox $align="center">
+            {generationsLeft !== null && (
+              <Tooltip 
+                title="Generations left" 
+                placement="left"
               >
-                Logout
-              </PrimaryButton>
-            ) : (
-              <PrimaryButton
-                size="small"
-                iconPosition="end"
-                onClick={openDrawer}
-                icon={<RightArrow />}
-              >
-                Login
-              </PrimaryButton>
+                <GenerationsCounter>
+                  <FaMagic />
+                  <span>{generationsLeft}</span>
+                </GenerationsCounter>
+              </Tooltip>
             )}
-          </DesktopAuthButton>
+
+            <DesktopAuthButton>
+              {isAuthenticated ? (
+                <PrimaryButton
+                  size="small"
+                  iconPosition="end"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </PrimaryButton>
+              ) : (
+                <PrimaryButton
+                  size="small"
+                  iconPosition="end"
+                  onClick={openDrawer}
+                  icon={<RightArrow />}
+                >
+                  Login
+                </PrimaryButton>
+              )}
+            </DesktopAuthButton>
+          </FlexBox>
         </FlexBox>
       </CustomAppHeader>
       <AuthSidebar

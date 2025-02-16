@@ -38,24 +38,72 @@ export async function POST(req: Request) {
         
         // Determine plan based on amount
         let plan;
+        let planType;
         switch (paymentIntent.amount) {
           case 200: // $2.00
             plan = 'spark';
+            planType = 'BASIC_CREDITS';
             break;
           case 500: // $5.00
             plan = 'ignite';
+            planType = 'MIDDLE_CREDITS';
             break;
           case 1000: // $10.00
             plan = 'blaze';
+            planType = 'HIGH_CREDITS';
             break;
         }
 
         if (plan && global.paymentEventController) {
+          // Send event for UI update
           const encoder = new TextEncoder();
-          const eventData = `data: ${JSON.stringify({ plan })}\n\n`;
-          console.log('Sending event:', eventData); // Debug log
+          const eventData = `data: ${JSON.stringify({ 
+            plan,
+            planType,
+            isNewPlan: true  // Add flag to indicate new plan activation
+          })}\n\n`;
+          console.log('Sending event:', eventData);
           global.paymentEventController.enqueue(encoder.encode(eventData));
           console.log(`Plan ${plan} activated`);
+
+          // Update backend with plan type
+          try {
+            const authToken = global.authToken;
+            console.log('Using auth token from global:', authToken);
+
+            if (!authToken) {
+              console.error('No auth token found in global');
+              return NextResponse.json({ error: 'No auth token found' }, { status: 400 });
+            }
+
+            // Send credit_type as query parameter
+            const response = await fetch(`${API.backendBase}/update/price/plan?credit_type=${planType}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+              }
+            });
+
+            const responseText = await response.text();
+            console.log('Backend plan update response:', responseText);
+            try {
+              const data = JSON.parse(responseText);
+              if (data.data?.generationLeft) {
+                // Store generations count in localStorage
+                global.paymentEventController.enqueue(
+                  encoder.encode(`data: ${JSON.stringify({ 
+                    plan,
+                    generationsLeft: data.data.generationLeft 
+                  })}\n\n`)
+                );
+              }
+            } catch (error) {
+              console.error('Error parsing response:', error);
+            }
+          } catch (error) {
+            console.error('Error updating backend plan:', error);
+          }
         } else {
           console.log('Missing plan or controller:', { plan, hasController: !!global.paymentEventController });
         }
