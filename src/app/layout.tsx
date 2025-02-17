@@ -47,6 +47,25 @@ export default function RootLayout({
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    // Mute console errors when NEXT_PUBLIC_USE_ENV is true
+    if (process.env.NEXT_PUBLIC_USE_ENV === 'true') {
+      const originalError = console.error;
+      console.error = (...args) => {
+        // Optionally, filter specific errors you want to mute
+        if (args[0]?.includes('Login Failed') || args[0]?.includes('Google')) {
+          return;
+        }
+        originalError.apply(console, args);
+      };
+      
+      // Cleanup
+      return () => {
+        console.error = originalError;
+      };
+    }
+  }, []);
+
   console.log("Client ID:", process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
   return (
