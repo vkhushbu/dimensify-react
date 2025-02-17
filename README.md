@@ -23,16 +23,21 @@ or in the end reinstall
 rm -rf node_modules
 npm install
 
+npm install --save-dev style-loader css-loader
+
 build
 
 npm run build
+
+PORT=8010 npm run dev
 
 PORT=8010 npm run start
 
 nohup env PORT=8010 npm run start > nextjs.log 2>&1 &
 
-in dev mode
-PORT=8010 npm run dev
+in dev mode (at present config)
+<!-- PORT=8010 NODE_ENV=production npm run dev -->
+PORT=8010 NEXT_PUBLIC_USE_ENV=true npm run dev
 
 
 
