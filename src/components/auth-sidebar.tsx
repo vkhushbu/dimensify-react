@@ -10,6 +10,7 @@ import ChangePassword from "@/page-components/change-password";
 import ForgotPassword from "@/page-components/forgot-password";
 import { useState } from "react";
 import EditProfile from "@/page-components/edit-profile";
+import type { DrawerProps } from 'antd';
 
 interface AuthSidebarProps {
   open: boolean;
@@ -29,11 +30,14 @@ const CloseButtonContainer = styled(RoundButton)<CloseButtonProps>`
   border: 1.5px solid ${({ $color }) => $color || "#dedede"} !important;
 `;
 
-export const DrawerLayout = styled(Drawer)`
+const DrawerLayout = styled(Drawer)`
   top: -1px;
   left: 919px;
   padding: 0px 30px;
-`;
+` as any;
+
+// Export separately to avoid the naming error
+export { DrawerLayout };
 
 const AuthSidebar: React.FC<AuthSidebarProps> = ({
   open,
