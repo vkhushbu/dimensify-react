@@ -201,6 +201,18 @@ const Header: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const handleOpenLoginModal = () => {
+      setDrawerVisible(true);
+    };
+
+    window.addEventListener('openLoginModal', handleOpenLoginModal);
+
+    return () => {
+      window.removeEventListener('openLoginModal', handleOpenLoginModal);
+    };
+  }, []);
+
   const openDrawer = () => setDrawerVisible(true);
   const closeDrawer = () => setDrawerVisible(false);
   const handleLogout = () => {
@@ -215,9 +227,27 @@ const Header: React.FC = () => {
     }
   };
 
+  const handleNavigate = (e: React.MouseEvent, path: string) => {
+    if (path === '/3d-generator') {
+      const authToken = localStorage.getItem('authToken');
+      if (!authToken) {
+        e.preventDefault();
+        setDrawerVisible(true);
+        return;
+      }
+    }
+  };
+
   const items = [
     { label: <Link href="/">Home</Link>, key: "home" },
-    { label: <Link href="/3d-generator">3D Generator</Link>, key: "3d-generator" },
+    { 
+      label: (
+        <Link href="/3d-generator" onClick={(e) => handleNavigate(e, '/3d-generator')}>
+          3D Generator
+        </Link>
+      ), 
+      key: "3d-generator" 
+    },
     { label: <Link href="/pricing">Pricing</Link>, key: "pricing" },
     {
       label: (
