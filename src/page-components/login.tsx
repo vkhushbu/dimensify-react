@@ -41,33 +41,6 @@ const StyledAlert = styled(Alert)`
   }
 `;
 
-const GoogleLoginWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 16px;
-
-  > div {
-    width: 100% !important;
-  }
-
-  iframe {
-    width: 100% !important;
-    scale: 1 !important;
-    border-radius: 6px !important;
-  }
-
-  button {
-    width: 100% !important;
-    justify-content: center !important;
-    border-radius: 6px !important;
-  }
-
-  div[role="button"] {
-    border-radius: 6px !important;
-  }
-`;
-
 interface LoginProps {
   showPage: (
     page:
@@ -249,20 +222,14 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
             <DividerLine variant="solid">or sign up with</DividerLine>
           </div>
 
-          <GoogleLoginWrapper>
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => {
-                // Silently handle error
-                return;
-              }}
-              useOneTap
-              theme="outline"
-              size="large"
-              width="100%"
-              text="continue_with"
-            />
-          </GoogleLoginWrapper>
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => {
+              // Silently handle error
+              return;
+            }}
+            useOneTap
+          />
         </form>
       </FlexBox>
     </>
