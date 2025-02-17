@@ -1,5 +1,5 @@
-// const backendBase = "https://gen.dimensify.ai:78";
-const backendBase = "http://localhost:8003";
+const backendBase = "https://gen.dimensify.ai:78";
+// const backendBase = "http://localhost:8003";
 
 export const API = {
   backendBase,  // For backend API calls
