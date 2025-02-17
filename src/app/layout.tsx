@@ -52,8 +52,23 @@ export default function RootLayout({
     if (process.env.NEXT_PUBLIC_USE_ENV === 'true') {
       const originalError = console.error;
       console.error = (...args) => {
-        // Optionally, filter specific errors you want to mute
-        if (args[0]?.includes('Login Failed') || args[0]?.includes('Google')) {
+        // Skip all React-related warnings and errors
+        const skipMessages = [
+          'Login Failed',
+          'Google',
+          'Warning:',
+          'Error:',
+          'Invalid prop',
+          'React does not recognize',
+          'componentWillReceiveProps',
+          'antd',
+          'ant-design'
+        ];
+        
+        if (skipMessages.some(msg => 
+          args[0]?.toString().includes(msg) || 
+          args[0]?.message?.includes(msg)
+        )) {
           return;
         }
         originalError.apply(console, args);
