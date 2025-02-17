@@ -130,6 +130,9 @@ export default function Community() {
 
   const { notification } = App.useApp();
 
+  // Add one state for tracking generation
+  const [isGenerating, setIsGenerating] = useState(false);
+
   // Add these handlers
   const handleObjUploadStart = useCallback(() => {
     setShowModelViewer(false);
@@ -175,6 +178,7 @@ export default function Community() {
       const response = await generatedModel(jobIdRef.current);
       if (response.glb) {
         setGlbUrl(getGlbUrl(response.glb));
+        setIsGenerating(false); // Stop spinner when model is ready
         showMessage("Model generated successfully!", "success");
         if (polling) {
           clearInterval(polling);
@@ -198,6 +202,7 @@ export default function Community() {
         showMessage("Model generation in progress...", "info");
       }
     } catch {
+      setIsGenerating(false); // Stop spinner on error
       showMessage("Something went wrong!", "error");
     }
   }, [polling, showMessage]);
@@ -455,7 +460,7 @@ export default function Community() {
       return;
     }
 
-    setLoading(true);
+    setIsGenerating(true); // Start spinner
     try {
       if (image) {
         await handleGenerateFromImage();
@@ -471,6 +476,7 @@ export default function Community() {
       localStorage.setItem('pollingInterval', interval.toString());
     } catch (error) {
       showMessage("Something went wrong!", "error");
+      setIsGenerating(false); // Only stop spinner on error
     } finally {
       setLoading(false);
     }
@@ -622,7 +628,7 @@ export default function Community() {
                       </DeleteButton>
                     )}
                   </RelativeContainer>
-                ) : jobId ? (
+                ) : jobId && isGenerating ? ( // Only show spinner during active generation
                   <SpinnerContainer>
                     <Spin 
                       indicator={<LoadingOutlined style={{ fontSize: 24 }} spin />} 
