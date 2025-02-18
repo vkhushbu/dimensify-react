@@ -33,11 +33,14 @@ PORT=8010 npm run dev
 
 PORT=8010 npm run start
 
-nohup env PORT=8010 npm run start > nextjs.log 2>&1 &
+<!-- nohup env PORT=8010 npm run start > nextjs.log 2>&1 & -->
 
 in dev mode (at present config)
 <!-- PORT=8010 NODE_ENV=production npm run dev -->
 PORT=8010 NEXT_PUBLIC_USE_ENV=true npm run dev
+
+<!-- when the build is successful to run on prod  -->
+npm run start:prod 
 
 
 

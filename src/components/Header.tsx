@@ -106,21 +106,35 @@ const DesktopAuthButton = styled.div`
   }
 `;
 
-const NavMenu = styled(Menu)<NavMenuProps>`
-  border-bottom: none;
-  font-family: var(--font-inter);
-  font-size: ${({ $fontSize }) => ($fontSize ? `${$fontSize}px` : "16px")};
-  font-weight: ${({ $fontWeight }) => $fontWeight || 500};
-  color: ${({ $color }) => $color || "#191E2A"} !important;
-  min-width: 500px;
-  
-  .ant-menu-item {
-    padding: 0 20px;
-    white-space: nowrap;
-  }
+const NavMenu = styled(Menu)`
+  &.ant-menu {
+    background: transparent;
+    border-bottom: none;
+    line-height: 64px;
+    
+    // Reset any unwanted backgrounds
+    &.ant-layout-header {
+      background: transparent;
+    }
+    
+    // Fix for the black triangle/overflow items
+    .ant-menu-overflow-item {
+      background: transparent;
+      &.ant-menu-overflow-item-rest {
+        background: transparent;
+        .ant-menu-submenu-title {
+          background: transparent;
+        }
+      }
+    }
 
-  @media (max-width: 768px) {
-    display: none;
+    // Ensure menu items are transparent
+    .ant-menu-item {
+      background: transparent;
+      &:hover {
+        background: transparent;
+      }
+    }
   }
 `;
 

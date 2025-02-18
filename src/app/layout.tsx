@@ -16,6 +16,7 @@ import { MessageProvider } from "@/context/message-context";
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { Suspense } from 'react';
 
 const interFont = Inter({
   variable: "--font-inter",
@@ -31,11 +32,7 @@ const AppLayout = styled(Layout)`
   background-color: #fff;
 `;
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -97,7 +94,6 @@ export default function RootLayout({
                 <ThemeProvider theme={theme}>
                   <AntdApp>
                     <MessageProvider>
-                      {" "}
                       <AppLayout>
                         <Header />
                         {children}
@@ -112,5 +108,13 @@ export default function RootLayout({
         </GoogleOAuthProvider>
       </body>
     </html>
+  );
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <Suspense>
+      <LayoutContent>{children}</LayoutContent>
+    </Suspense>
   );
 }
