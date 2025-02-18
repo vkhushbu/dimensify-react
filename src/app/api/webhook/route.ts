@@ -60,7 +60,8 @@ export async function POST(req: Request) {
           const eventData = `data: ${JSON.stringify({ 
             plan,
             planType,
-            isNewPlan: true  // Add flag to indicate new plan activation
+            isNewPlan: true,
+            creditType: planType
           })}\n\n`;
           console.log('Sending event:', eventData);
           global.paymentEventController.enqueue(encoder.encode(eventData));
@@ -91,12 +92,17 @@ export async function POST(req: Request) {
               const data = JSON.parse(responseText);
               if (data.data?.generationLeft) {
                 // Store generations count in localStorage
-                global.paymentEventController.enqueue(
-                  encoder.encode(`data: ${JSON.stringify({ 
-                    plan,
-                    generationsLeft: data.data.generationLeft 
-                  })}\n\n`)
-                );
+                try {
+                  global.paymentEventController.enqueue(
+                    encoder.encode(`data: ${JSON.stringify({ 
+                      plan,
+                      generationsLeft: data.data.generationLeft 
+                    })}\n\n`)
+                  );
+                } catch (error) {
+                  // Silently handle closed controller error
+                  console.log('Controller closed before sending generations update');
+                }
               }
             } catch (error) {
               console.error('Error parsing response:', error);

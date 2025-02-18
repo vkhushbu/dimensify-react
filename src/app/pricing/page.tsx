@@ -18,6 +18,11 @@ const PricingCard = styled.div`
   &:hover {
     transform: translateY(-5px);
   }
+
+  @media (max-width: 768px) {
+    width: 90%;
+    margin: 0 auto;
+  }
 `;
 
 const Price = styled.div`
@@ -56,6 +61,14 @@ const PlanStatus = styled.span`
   color: #10b981;
   font-weight: 600;
   font-size: 14px;
+`;
+
+const ResponsiveFlexBox = styled(FlexBox)`
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
 `;
 
 const PricingPage = () => {
@@ -191,7 +204,7 @@ const PricingPage = () => {
         </StyledParagraph>
       </FlexBox>
 
-      <FlexBox $justify="center" $gap="32">
+      <ResponsiveFlexBox $justify="center" $gap="32">
         {/* Spark Plan */}
         <PricingCard>
           <TitleContainer>
@@ -250,7 +263,7 @@ const PricingPage = () => {
             Get Started
           </PrimaryButton>
         </PricingCard>
-      </FlexBox>
+      </ResponsiveFlexBox>
 
       <AuthSidebar
         open={drawerVisible}

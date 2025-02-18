@@ -172,12 +172,13 @@ export default function Community() {
   };
 
   const handleGeneratedModel = useCallback(async () => {
-    console.log("Current jobId:", jobIdRef.current);
     if (!jobIdRef.current) return;
     try {
       const response = await generatedModel(jobIdRef.current);
-      if (response.glb) {
-        setGlbUrl(getGlbUrl(response.glb));
+      const glbUrl = response.glb ? getGlbUrl(response.glb as string) : null;
+      
+      if (glbUrl && glbUrl.trim() !== '') {
+        setGlbUrl(glbUrl);
         setIsGenerating(false); // Stop spinner when model is ready
         showMessage("Model generated successfully!", "success");
         if (polling) {
@@ -199,7 +200,8 @@ export default function Community() {
           }));
         }
       } else {
-        showMessage("Model generation in progress...", "info");
+        console.log("Model generation completed but no valid model URL received", "warning");
+        showMessage("Model is generating", "warning");
       }
     } catch {
       setIsGenerating(false); // Stop spinner on error
@@ -318,13 +320,18 @@ export default function Community() {
       if (response.taskId) {
         setJobId(response.taskId);
         localStorage.setItem("taskId", response.taskId);
-        // Don't start polling automatically
         showMessage("Model request sent. Generating...", "info");
-      } else {
-        showMessage("Failed to generate model!", "error");
+        
+        // Start polling
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
       }
-    } catch {
-      showMessage("Something went wrong!", "error");
+    } catch (error) {
+      // showMessage("Error generating model", "error");
+      console.log("Error generating model", error);
     } finally {
       setLoading(false);
     }
@@ -338,15 +345,19 @@ export default function Community() {
     try {
       const response = await generateModelFromImage(image);
       if (response.taskId) {
-        setJobId(response.taskId); // Update jobId with the new taskId
+        setJobId(response.taskId);
         localStorage.setItem("taskId", response.taskId);
-        // Don't start polling automatically
-        showMessage("Image model generated successfully!", "success");
-      } else {
-        showMessage("Failed to generate model!", "error");
+        showMessage("Model request sent. Generating...", "info");
+        
+        // Start polling
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
       }
-    } catch {
-      showMessage("Something went wrong!", "error");
+    } catch (error) {
+      console.log("Error generating model", error);
     } finally {
       setLoading(false);
     }
@@ -460,7 +471,16 @@ export default function Community() {
       return;
     }
 
-    setIsGenerating(true); // Start spinner
+    // Clear old model and jobId
+    setGlbUrl(null);
+    setJobId(null);
+    localStorage.removeItem("taskId");
+    if (polling) {
+      clearInterval(polling);
+      setPolling(null);
+    }
+
+    setIsGenerating(true);
     try {
       if (image) {
         await handleGenerateFromImage();
@@ -476,7 +496,7 @@ export default function Community() {
       localStorage.setItem('pollingInterval', interval.toString());
     } catch (error) {
       showMessage("Something went wrong!", "error");
-      setIsGenerating(false); // Only stop spinner on error
+      setIsGenerating(false);
     } finally {
       setLoading(false);
     }
@@ -616,6 +636,8 @@ export default function Community() {
                         onClick={() => {
                           setGlbUrl(null);
                           setJobId(null);
+                          setTextureImage(null);
+                          setTextureImagePreview(null);
                           localStorage.removeItem("taskId");
                           if (polling) {
                             clearInterval(polling);
