@@ -1,5 +1,15 @@
 import fetcher from "../utils/fetcher";
 import { API } from "@/utils";
+import emailjs from '@emailjs/browser';
+
+// Initialize EmailJS
+emailjs.init("YOUR_PUBLIC_KEY");
+
+const EMAIL_CONFIG = {
+  SERVICE_ID: 'service_douk6h8',
+  TEMPLATE_ID: 'template_f1a6wxd',
+  PUBLIC_KEY: '1oifT7utFozYrkU7e'
+};
 
 /**
  * Fetch slots for a specific email and password.
@@ -188,4 +198,45 @@ export const updateUserProfile = async (
 
 export const handleGoogleLogin = async () => {
   window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google`;
+};
+
+export type SignupResponse = {
+  token?: string;
+  error?: string;
+  verificationCode?: string;
+};
+
+export const signup = async (email: string, password: string): Promise<SignupResponse> => {
+  try {
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    await emailjs.send(
+      EMAIL_CONFIG.SERVICE_ID,
+      EMAIL_CONFIG.TEMPLATE_ID,
+      {
+        to_name: email,
+        from_name: "Dimensify",
+        message: `Your verification code is: ${verificationCode}`
+      },
+      EMAIL_CONFIG.PUBLIC_KEY
+    );
+
+    localStorage.setItem('pendingVerification', JSON.stringify({ email, password, verificationCode }));
+    return { verificationCode };
+  } catch (error) {
+    console.error('EmailJS error:', error);
+    return { error: 'Failed to send verification email' };
+  }
+};
+
+export const verifyEmail = (code: string): boolean => {
+  const pending = localStorage.getItem('pendingVerification');
+  if (!pending) return false;
+  const { verificationCode, email, password } = JSON.parse(pending);
+  if (code === verificationCode) {
+    register(email, password, password);
+    localStorage.removeItem('pendingVerification');
+    return true;
+  }
+  return false;
 };
