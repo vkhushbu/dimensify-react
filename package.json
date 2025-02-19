@@ -4,11 +4,11 @@
     "private": true,
     "scripts": {
         "dev": "next dev",
-        "dev:local": "PORT=8010 NEXT_PUBLIC_USE_ENV=true next dev",
+        "dev:local": "NEXT_PUBLIC_USE_TEST_PAYMENT=true next dev",
         "dev:env": "NEXT_PUBLIC_USE_ENV=true next dev",
         "build": "next build",
         "start": "next start",
-        "start:prod": "PORT=8010 NODE_ENV=production NEXT_PUBLIC_USE_TEST_PAYMENT=false next start",
+        "start:prod": "PORT=8010 NEXT_PUBLIC_USE_TEST_PAYMENT=false next start",
         "lint": "next lint",
         "build:prod": "NODE_ENV=production NEXT_PUBLIC_USE_TEST_PAYMENT=false next build"
     },

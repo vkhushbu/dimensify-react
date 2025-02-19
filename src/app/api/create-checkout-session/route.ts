@@ -10,8 +10,8 @@ const PAYMENT_LINKS_TEST: Record<PlanId, string> = {
 
 const PAYMENT_LINKS_PROD: Record<PlanId, string> = {
   spark: 'https://buy.stripe.com/00gaHAbUB2p56I09AA',
-  ignite: 'https://buy.stripe.com/5kA6rk3o56Fl5DW145',
-  blaze: 'https://buy.stripe.com/aEU5ngaQx0gX0jC146'
+  ignite:'https://buy.stripe.com/cN21700bT6Flc2kfZ1',
+  blaze: 'https://buy.stripe.com/dR64jc6AhgfVaYg004'
 };
 
 // Use environment variable to determine which links to use

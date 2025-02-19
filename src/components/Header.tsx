@@ -112,6 +112,10 @@ const NavMenu = styled(Menu)`
     border-bottom: none;
     line-height: 64px;
     
+    @media (max-width: 768px) {
+      display: none !important;
+    }
+    
     // Reset any unwanted backgrounds
     &.ant-layout-header {
       background: transparent;

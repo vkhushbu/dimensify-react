@@ -201,13 +201,13 @@ export default function Community() {
         }
       } else {
         console.log("Model generation completed but no valid model URL received", "warning");
-        showMessage("Model is generating", "warning");
+        showMessage("Model is generating", "info");
       }
     } catch {
       setIsGenerating(false); // Stop spinner on error
       showMessage("Something went wrong!", "error");
     }
-  }, [polling, showMessage]);
+  }, [polling, showMessage]); 
 
   const handleObjUploadComplete = useCallback(async (success: boolean, taskId?: string) => {
     setLoading(false);
@@ -294,7 +294,9 @@ export default function Community() {
   ) => {
     const reader = new FileReader();
     reader.onload = (event) => {
-      const img = new window.Image(); // Use the native Image constructor
+      const img = document.createElement('img');
+      img.width = width;
+      img.height = height;
       img.src = event.target?.result as string;
       img.onload = () => {
         const canvas = document.createElement("canvas");
@@ -307,6 +309,32 @@ export default function Community() {
       };
     };
     reader.readAsDataURL(file);
+  };
+
+  const convertWebpToPng = async (file: File): Promise<File> => {
+    if (!file.type.includes('webp')) return file;
+
+    return new Promise((resolve) => {
+      const img = document.createElement('img');
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const newFile = new File([blob], file.name.replace('.webp', '.png'), {
+              type: 'image/png'
+            });
+            resolve(newFile);
+          } else {
+            resolve(file); // Fallback to original if conversion fails
+          }
+        }, 'image/png');
+      };
+      img.src = URL.createObjectURL(file);
+    });
   };
 
   const handleGenerate = async () => {
@@ -452,92 +480,83 @@ export default function Community() {
   };
 
   const handleGenerateModel = async () => {
-    if (!checkAuth()) {
-      return;
-    }
-
-    if (!image && !prompt) {
-      return showMessage("Please enter a prompt or upload an image!", "warning");
-    }
-
-    const hasCredits = await checkCredits();
-    if (!hasCredits) {
-      notification.warning({
-        message: 'No Credits Left',
-        description: 'You don\'t have any generations left. Please purchase a plan to continue.',
-        duration: 0,
-        placement: 'topRight',
-      });
-      return;
-    }
-
-    // Clear old model and jobId
-    setGlbUrl(null);
-    setJobId(null);
-    localStorage.removeItem("taskId");
-    if (polling) {
-      clearInterval(polling);
-      setPolling(null);
-    }
-
-    setIsGenerating(true);
+    if (!checkAuth()) return;
+    if (!await checkCredits()) return;
+    
     try {
+      setLoading(true);
+      
+      // Convert image if needed
       if (image) {
-        await handleGenerateFromImage();
-      } else {
-        await handleGenerate();
+        const convertedImage = await convertWebpToPng(image);
+        setImage(convertedImage);
       }
-      // Only start polling after explicit generation
-      if (polling) clearInterval(polling);
-      const interval = setInterval(() => {
-        handleGeneratedModel();
-      }, 5000);
-      setPolling(interval);
-      localStorage.setItem('pollingInterval', interval.toString());
+      
+      let response;
+      if (image) {
+        response = await generateModelFromImage(image);
+      } else if (prompt) {
+        response = await generateModel(prompt);
+      } else {
+        throw new Error("No image or prompt provided");
+      }
+      if (response?.taskId) {
+        setJobId(response.taskId);
+        localStorage.setItem("taskId", response.taskId);
+        showMessage("Model request sent. Generating...", "info");
+        
+        // Start polling
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
+      }
     } catch (error) {
       showMessage("Something went wrong!", "error");
-      setIsGenerating(false);
     } finally {
       setLoading(false);
     }
   };
 
   const handleTextureGenerateModel = async () => {
-    if (!checkAuth()) {
-      return;
-    }
-
-    if (!texturePrompt && !textureImage) {
-      return showMessage("Please enter a prompt or upload an image!", "warning");
-    }
-
-    const hasCredits = await checkCredits();
-    if (!hasCredits) {
-      notification.warning({
-        message: 'No Credits Left',
-        description: 'You don\'t have any generations left. Please purchase a plan to continue.',
-        duration: 0,
-        placement: 'topRight',
-      });
-      return;
-    }
-
-    setLoading(true);
+    if (!checkAuth()) return;
+    if (!await checkCredits()) return;
+    
     try {
+      setLoading(true);
+      setIsGenerating(true);
+      
+      // Convert image if needed
       if (textureImage) {
-        await handleGenerateTextureFromImage();
-      } else {
-        await handleGenerateTextureFromText();
+        const convertedImage = await convertWebpToPng(textureImage);
+        setTextureImage(convertedImage);
       }
-      // Add polling here, similar to handleGenerateModel
-      if (polling) clearInterval(polling);
-      const interval = setInterval(() => {
-        handleGeneratedModel();
-      }, 5000);
-      setPolling(interval);
-      localStorage.setItem('pollingInterval', interval.toString());
+      
+      let response;
+      if (textureImage) {
+        response = await generateTextureFromImage(textureImage, jobId || '');
+      } else if (texturePrompt) {
+        response = await generateTextureFromText(texturePrompt, jobId || '');
+      } else {
+        throw new Error("No texture image or prompt provided");
+      }
+
+      if (response?.taskId) {
+        setJobId(response.taskId);
+        localStorage.setItem("taskId", response.taskId);
+        
+        // Start polling for texture updates
+        if (polling) clearInterval(polling);
+        const interval = setInterval(() => {
+          handleGeneratedModel();
+        }, 5000);
+        setPolling(interval);
+        showMessage("Texture request sent. Generating...", "info");
+      }
     } catch (error) {
       showMessage("Something went wrong!", "error");
+      setIsGenerating(false);
     } finally {
       setLoading(false);
     }
@@ -795,6 +814,12 @@ export default function Community() {
                       Download
                     </PrimaryButton>
                   </FlexBox>
+                  <DownloadCard 
+                    onDownload={handleDownload}
+                    disabled={!glbUrl}
+                    isOpen={isDownloadOpen}
+                    onClose={() => setIsDownloadOpen(false)}
+                  />
                 </>
               )}
             </FlexBox>

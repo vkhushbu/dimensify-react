@@ -234,7 +234,7 @@ const PricingPage = () => {
             <StyledTitle level={3}>Ignite</StyledTitle>
             {activePlan === 'ignite' && <PlanStatus>(Active)</PlanStatus>}
           </TitleContainer>
-          <Price>$5</Price>
+          <Price>$15</Price>
           <StyledParagraph>For growing businesses</StyledParagraph>
           <FeatureList>
             <li>10 Credits (=10 Generations)</li>
@@ -252,7 +252,7 @@ const PricingPage = () => {
             <StyledTitle level={3}>Blaze</StyledTitle>
             {activePlan === 'blaze' && <PlanStatus>(Active)</PlanStatus>}
           </TitleContainer>
-          <Price>$10</Price>
+          <Price>$80</Price>
           <StyledParagraph>For power users</StyledParagraph>
           <FeatureList>
             <li>20 Credits (=10 Generations)</li>
