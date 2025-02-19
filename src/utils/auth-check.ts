@@ -1,19 +1,18 @@
-import { Modal } from 'antd';
+import { isAuthenticated } from '@/services/auth';
 
-export function checkAuth(): boolean {
-  const authToken = localStorage.getItem('authToken');
-  if (!authToken) {
-    Modal.warning({
-      title: 'Authentication Required',
-      content: 'Please log in to generate models.',
-      okText: 'Login',
-      onOk: () => {
-        // Assuming you have a way to open the login modal
-        // You might need to adjust this based on your auth flow
-        window.location.href = '/pricing'; // or wherever your login is
-      }
-    });
+let authModalCallback: ((show: boolean) => void) | null = null;
+
+export const setAuthModalCallback = (callback: ((show: boolean) => void) | null) => {
+  authModalCallback = callback;
+};
+
+export const checkAuth = (): boolean => {
+  const isUserAuthenticated = isAuthenticated();
+  
+  if (!isUserAuthenticated && authModalCallback) {
+    authModalCallback(true);
     return false;
   }
-  return true;
-} 
+  
+  return isUserAuthenticated;
+}; 

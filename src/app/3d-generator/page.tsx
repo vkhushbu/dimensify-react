@@ -32,7 +32,7 @@ import { ObjFileUploader, UploadModelResponse } from "@/components/obj-file-uplo
 import DownloadCard from "@/components/download-card";
 import Download from "@/icons/download";
 import { checkCredits } from "@/utils/check-credits";
-import { checkAuth } from '@/utils/auth-check';
+import { checkAuth, setAuthModalCallback } from '@/utils/auth-check';
 import { notification, App, Spin } from 'antd';
 import { LoadingOutlined, DeleteOutlined } from '@ant-design/icons';
 import { API } from "@/utils";
@@ -285,6 +285,23 @@ export default function Community() {
       localStorage.removeItem('pollingInterval');
     };
   }, [polling]);
+
+  useEffect(() => {
+    // Set up the auth modal callback
+    setAuthModalCallback((show) => {
+      // This should be your function to show the auth modal
+      // You'll need to pass this down from your layout or parent component
+      if (show) {
+        // Show auth modal
+        // This depends on how you're managing the auth modal state
+      }
+    });
+
+    // Cleanup
+    return () => {
+      setAuthModalCallback(null);
+    };
+  }, []);
 
   const resizeImage = (
     file: File,

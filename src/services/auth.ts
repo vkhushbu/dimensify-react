@@ -1,9 +1,10 @@
 import fetcher from "../utils/fetcher";
 import { API } from "@/utils";
-import emailjs from '@emailjs/browser';
+import emailjs from 'emailjs-com';
+// import nodemailer from 'nodemailer';
 
 // Initialize EmailJS
-emailjs.init("YOUR_PUBLIC_KEY");
+emailjs.init("1oifT7utFozYrkU7e");
 
 const EMAIL_CONFIG = {
   SERVICE_ID: 'service_douk6h8',
@@ -33,6 +34,12 @@ export const login = async (
       email,
       password,
     });
+    
+    if (response.token) {
+      localStorage.setItem('token', response.token);
+      localStorage.setItem('authToken', response.token);
+    }
+    
     return response;
   } catch (error: unknown) {
     if (error instanceof Error) {
@@ -215,8 +222,14 @@ export const signup = async (email: string, password: string): Promise<SignupRes
       EMAIL_CONFIG.TEMPLATE_ID,
       {
         to_name: email,
+        to_email: email,
         from_name: "Dimensify",
-        message: `Your verification code is: ${verificationCode}`
+        subject: "Verify Your Dimensify Account",
+        message: `Welcome to Dimensify!
+
+Your verification code is: ${verificationCode}
+
+This code will expire in 10 minutes. If you didn't request this verification, please ignore this email.`
       },
       EMAIL_CONFIG.PUBLIC_KEY
     );
@@ -232,11 +245,29 @@ export const signup = async (email: string, password: string): Promise<SignupRes
 export const verifyEmail = (code: string): boolean => {
   const pending = localStorage.getItem('pendingVerification');
   if (!pending) return false;
+  
   const { verificationCode, email, password } = JSON.parse(pending);
   if (code === verificationCode) {
-    register(email, password, password);
-    localStorage.removeItem('pendingVerification');
+    register(email, password, password).then(response => {
+      if (!response.error && response.token) {
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('authToken', response.token);
+        localStorage.removeItem('pendingVerification');
+      }
+    });
     return true;
   }
   return false;
+};
+
+export const logout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('pendingVerification');
+};
+
+// Add a new function to check if user is authenticated
+export const isAuthenticated = (): boolean => {
+  const token = localStorage.getItem('token');
+  return !!token;
 };

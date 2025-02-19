@@ -8,7 +8,7 @@ import Login from "@/page-components/login";
 import Register from "@/page-components/register";
 import ChangePassword from "@/page-components/change-password";
 import ForgotPassword from "@/page-components/forgot-password";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import EditProfile from "@/page-components/edit-profile";
 import type { DrawerProps } from 'antd';
 
@@ -51,6 +51,12 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({
     | "forgot-password"
     | "edit-profile"
   >("login");
+
+  useEffect(() => {
+    if (open) {
+      setCurrentPage("login");
+    }
+  }, [open]);
 
   const showPage = (
     page:

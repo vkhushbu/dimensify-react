@@ -42,6 +42,8 @@ PORT=8010 NEXT_PUBLIC_USE_ENV=true npm run dev
 <!-- dev mode -->
 <!-- npm run dev -->
 npm run dev:local
+
+PORT=8010 npm run dev:local
 <!-- when the build is successful to run on prod  -->
 npm run build or NODE_ENV=production npm run build
 npm run start:prod 

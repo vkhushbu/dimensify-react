@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
@@ -69,6 +69,19 @@ const Register: React.FC<RegisterProps> = ({
   const [verificationCode, setVerificationCode] = useState('');
   const { showMessage } = useMessage();
 
+  useEffect(() => {
+    setVerificationMode(false);
+    setVerificationCode('');
+    localStorage.removeItem('pendingVerification');
+  }, []);
+
+  const handleClose = () => {
+    setVerificationMode(false);
+    setVerificationCode('');
+    localStorage.removeItem('pendingVerification');
+    onClose();
+  };
+
   const onSubmit: SubmitHandler<RegisterFormValues> = async (data) => {
     setIsLoading(true);
     const { email, password } = data;
@@ -93,9 +106,10 @@ const Register: React.FC<RegisterProps> = ({
 
   const handleVerification = () => {
     if (verifyEmail(verificationCode)) {
+      console.log("Email verification successful - User is now logged in");
       showMessage("Email verified successfully!", "success");
       setIsAuthenticated(true);
-      onClose();
+      handleClose();
     } else {
       showMessage("Invalid verification code", "error");
     }
