@@ -7,7 +7,7 @@ import emailjs from 'emailjs-com';
 emailjs.init("1oifT7utFozYrkU7e");
 
 const EMAIL_CONFIG = {
-  SERVICE_ID: 'service_douk6h8',
+  SERVICE_ID: 'service_aslv19p',
   TEMPLATE_ID: 'template_f1a6wxd',
   PUBLIC_KEY: '1oifT7utFozYrkU7e'
 };
@@ -223,8 +223,9 @@ export const signup = async (email: string, password: string): Promise<SignupRes
       {
         to_name: email,
         to_email: email,
+        from_email: "info@dimensify.ai",
         from_name: "Dimensify",
-        subject: "Verify Your Dimensify Account",
+        subject: "Your Dimensify Account: Action Required",
         message: `Welcome to Dimensify!
 
 Your verification code is: ${verificationCode}
