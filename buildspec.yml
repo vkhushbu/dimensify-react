@@ -24,5 +24,4 @@ phases:
 artifacts:
   files:
     - imagedefinitions.json
-    - appspec.yaml
-    - taskdef.json 
+  
