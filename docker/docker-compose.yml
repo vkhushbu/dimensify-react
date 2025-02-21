@@ -2,10 +2,11 @@ version: '3.8'
 
 services:
   dimensify-react:
+    image: khushbuv84/dimensify-react:latest
     container_name: dimensify-react
-    build: .
     ports:
-      - "8010:8080"  # Map external port 8010 to internal port 8080
+      # - "8010:8080"  
+      - 8009:8080 # Map external port 8010 to internal port 8080
     networks:
       - dimensify-network
 
