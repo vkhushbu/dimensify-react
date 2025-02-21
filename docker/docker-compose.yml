@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  dimensify-react:
+    container_name: dimensify-react
+    build: .
+    ports:
+      - "8010:8080"  # Map external port 8010 to internal port 8080
+    networks:
+      - dimensify-network
+
+networks:
+  dimensify-network:
+    driver: bridge
