@@ -10,6 +10,11 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
+# After npm install
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
+USER nextjs
+
 # Copy rest of the application
 COPY . .
 
