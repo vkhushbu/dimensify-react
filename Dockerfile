@@ -1,23 +1,28 @@
 # Use the official Node.js image
-FROM node:latest
+FROM node:18-alpine
 
 # Set the working directory inside the container
-WORKDIR /dimensify-react
+WORKDIR /app
 
-# Copy package.json and package-lock.json
+# Copy package files
 COPY package*.json ./
 
 # Install dependencies
 RUN npm install
 
-# Copy the rest of the application code
+# Copy rest of the application
 COPY . .
 
-# Build the application
-RUN npm run build:prod
+# Build the Next.js application
+RUN npm run build
 
-# Expose the port the app will run on
+# Expose port 8080
 EXPOSE 8080
 
+# Set environment variables
+ENV PORT=8080
+ENV NODE_ENV=production
+ENV NEXT_PUBLIC_USE_TEST_PAYMENT=false
+
 # Start the application
-CMD ["npm", "run", "start:prod"]
+CMD ["sh", "-c", "NEXT_PUBLIC_USE_TEST_PAYMENT=false npm run start:prod"]
