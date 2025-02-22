@@ -5,23 +5,24 @@ phases:
     commands:
       - echo Logging in to Amazon ECR...
       - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 436881521282.dkr.ecr.us-east-1.amazonaws.com
+      - IMAGE_URI=436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest
   build:
     commands:
       - echo Build started on `date`
       - echo Building the Docker image...
-      - docker build -t dimensify/dimensify-react .
-      - docker tag dimensify/dimensify-react:latest 436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest
-      - echo "Generating imagedefinitions.json..."
-      - printf '[{"name":"dimensify-react","imageUri":"%s"}]' $ECR_IMAGE_URI > imagedefinitions.json
+      - docker build -t $IMAGE_URI .
   post_build:
     commands:
       - echo Build completed on `date`
       - echo Pushing the Docker image...
-      - docker push 436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest
+      - docker push $IMAGE_URI
       - echo Writing image definitions file...
-      - printf '[{"name":"dimensify-react","imageUri":"%s"}]' 436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest > imagedefinitions.json
+      - printf '{"ImageURI":"%s"}' $IMAGE_URI > imageDetail.json
+      - printf '[{"name":"dimensify-react","imageUri":"%s"}]' $IMAGE_URI > imagedefinitions.json
 
 artifacts:
   files:
     - imagedefinitions.json
+    - imageDetail.json
+  discard-paths: yes
   
