@@ -27,8 +27,10 @@ RUN npm run build
 
 # Set up standalone directory
 RUN cp -r .next/standalone/* ./ && \
-    cp -r .next/static ./.next/static && \
-    cp -r public ./public
+    mkdir -p .next/static && \
+    cp -r .next/static/* .next/static/ && \
+    mkdir -p public && \
+    cp -r public/* public/
 
 # Expose port 8080
 EXPOSE 8080
