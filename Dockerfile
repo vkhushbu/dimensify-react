@@ -1,5 +1,5 @@
 # Use the official Node.js image
-FROM node:18-alpine
+FROM node:18-alpine AS builder
 
 # Set the working directory inside the container
 WORKDIR /app
@@ -13,24 +13,26 @@ RUN npm install
 # Copy rest of the application
 COPY . .
 
-# Create the .next directory and set permissions
-RUN mkdir .next && \
-    addgroup -g 1001 -S nodejs && \
+# Build the Next.js application
+RUN npm run build
+
+# Production image
+FROM node:18-alpine AS runner
+
+WORKDIR /app
+
+# Copy necessary files from builder
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+# Create user and set permissions
+RUN addgroup -g 1001 -S nodejs && \
     adduser -S nextjs -u 1001 && \
     chown -R nextjs:nodejs /app
 
 # Switch to non-root user
 USER nextjs
-
-# Build the Next.js application
-RUN npm run build
-
-# Set up standalone directory
-RUN cp -r .next/standalone/* ./ && \
-    mkdir -p .next/static && \
-    cp -r .next/static/* .next/static/ && \
-    mkdir -p public && \
-    cp -r public/* public/
 
 # Expose port 8080
 EXPOSE 8080
