@@ -10,13 +10,17 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
-# After npm install
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nextjs -u 1001
-USER nextjs
-
 # Copy rest of the application
 COPY . .
+
+# Create the .next directory and set permissions
+RUN mkdir .next && \
+    addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001 && \
+    chown -R nextjs:nodejs /app
+
+# Switch to non-root user
+USER nextjs
 
 # Build the Next.js application
 RUN npm run build
