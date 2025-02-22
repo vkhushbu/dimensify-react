@@ -8,7 +8,7 @@
         "dev:env": "NEXT_PUBLIC_USE_ENV=true next dev",
         "build": "next build",
         "start": "next start",
-        "start:prod": "NEXT_PUBLIC_USE_TEST_PAYMENT=false next start -p 8080",
+        "start:prod": "node server.js",
         "lint": "next lint",
         "build:prod": "NODE_ENV=production NEXT_PUBLIC_USE_TEST_PAYMENT=false next build"
     },

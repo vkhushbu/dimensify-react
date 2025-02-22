@@ -25,6 +25,11 @@ USER nextjs
 # Build the Next.js application
 RUN npm run build
 
+# Set up standalone directory
+RUN cp -r .next/standalone/* ./ && \
+    cp -r .next/static ./.next/static && \
+    cp -r public ./public
+
 # Expose port 8080
 EXPOSE 8080
 
@@ -34,4 +39,4 @@ ENV NODE_ENV=production
 ENV NEXT_PUBLIC_USE_TEST_PAYMENT=false
 
 # Start the application
-CMD ["sh", "-c", "NEXT_PUBLIC_USE_TEST_PAYMENT=false npm run start:prod"]
+CMD ["node", "server.js"]
