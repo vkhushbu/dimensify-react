@@ -174,10 +174,19 @@ export default function Community() {
   const handleGeneratedModel = useCallback(async () => {
     if (!jobIdRef.current) return;
     try {
+      // Show message for each polling request
+      notification.info({
+        message: "Model is generating",
+        duration: 1.5,
+        key: 'generating-model'
+      });
+      
       const response = await generatedModel(jobIdRef.current);
       const glbUrl = response.glb ? getGlbUrl(response.glb as string) : null;
       
-      if (glbUrl && glbUrl.trim() !== '') {
+      // Check if model generation is complete by checking glb field
+      if (response.glb) {
+        const glbUrl = getGlbUrl(response.glb);
         setGlbUrl(glbUrl);
         setIsGenerating(false);
         showMessage("Model generated successfully!", "success");
@@ -199,12 +208,11 @@ export default function Community() {
             detail: profileData.data.generationLeft 
           }));
         }
-        return true; // Indicate successful completion
-      } else {
-        console.log("Model generation completed but no valid model URL received", "warning");
-        showMessage("Model is generating", "info");
-        return false; // Indicate ongoing generation
+        return true;
       }
+      
+      // If glb is null, model is still generating
+      return false;
     } catch (error) {
       setIsGenerating(false);
       showMessage("Something went wrong!", "error");
@@ -214,7 +222,7 @@ export default function Community() {
       }
       return false;
     }
-  }, []);
+  }, [showMessage]);
 
   // Store handleGeneratedModel in a ref to avoid recreation
   const handleGeneratedModelRef = useRef(handleGeneratedModel);
@@ -515,17 +523,18 @@ export default function Community() {
     
     try {
         setLoading(true);
-        setIsGenerating(true);  // Set generating state to true at start
+        setIsGenerating(true);
         
-        // Convert image if needed
-        if (image) {
-            const convertedImage = await convertWebpToPng(image);
-            setImage(convertedImage);
+        // Clear any existing polling first
+        if (polling) {
+            clearInterval(polling);
+            setPolling(null);
         }
         
         let response;
         if (image) {
-            response = await generateModelFromImage(image);
+            const convertedImage = await convertWebpToPng(image);
+            response = await generateModelFromImage(convertedImage);
         } else if (prompt) {
             response = await generateModel(prompt);
         } else {
@@ -537,15 +546,14 @@ export default function Community() {
             localStorage.setItem("taskId", response.taskId);
             showMessage("Model request sent. Generating...", "info");
             
-            // Start polling
-            if (polling) clearInterval(polling);
+            // Start new polling interval
             const interval = setInterval(() => {
                 handleGeneratedModelRef.current();
             }, 5000);
             setPolling(interval);
         }
     } catch (error) {
-        setIsGenerating(false);  // Reset generating state on error
+        setIsGenerating(false);
         showMessage("Something went wrong!", "error");
     } finally {
         setLoading(false);
@@ -558,7 +566,13 @@ export default function Community() {
     
     try {
         setLoading(true);
-        setIsGenerating(true);  // Set generating state to true at start
+        setIsGenerating(true);
+        
+        // Clear any existing polling first
+        if (polling) {
+            clearInterval(polling);
+            setPolling(null);
+        }
         
         // Convert image if needed
         if (textureImage) {
@@ -578,9 +592,9 @@ export default function Community() {
         if (response?.taskId) {
             setJobId(response.taskId);
             localStorage.setItem("taskId", response.taskId);
+            showMessage("Texture request sent. Generating...", "info");
             
-            // Start polling
-            if (polling) clearInterval(polling);
+            // Start new polling interval
             const interval = setInterval(() => {
                 handleGeneratedModelRef.current();
             }, 5000);
@@ -588,7 +602,7 @@ export default function Community() {
             showMessage("Texture request sent. Generating...", "info");
         }
     } catch (error) {
-        setIsGenerating(false);  // Reset generating state on error
+        setIsGenerating(false);
         showMessage("Something went wrong!", "error");
     } finally {
         setLoading(false);
