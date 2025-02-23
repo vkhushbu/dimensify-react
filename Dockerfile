@@ -13,6 +13,8 @@ RUN npm install
 # Copy rest of the application
 COPY . .
 
+COPY .env.production .env
+
 # Build the Next.js application
 RUN npm run build
 
@@ -21,7 +23,7 @@ FROM node:18-alpine AS runner
 
 WORKDIR /app
 
-ARG NEXT_PUBLIC_USE_TEST_PAYMENT
+# ARG NEXT_PUBLIC_USE_TEST_PAYMENT
 
 # Copy necessary files from builder
 COPY --from=builder /app/public ./public
@@ -42,7 +44,8 @@ EXPOSE 8080
 # Set environment variables
 ENV PORT=8080
 ENV NODE_ENV=production
-ENV NEXT_PUBLIC_USE_TEST_PAYMENT=${NEXT_PUBLIC_USE_TEST_PAYMENT}
+# ENV NEXT_PUBLIC_USE_TEST_PAYMENT=${NEXT_PUBLIC_USE_TEST_PAYMENT}
+# ENV NEXT_PUBLIC_USE_TEST_PAYMENT=false
 
 # Start the application
 CMD ["node", "server.js"]
