@@ -179,14 +179,14 @@ export default function Community() {
       
       if (glbUrl && glbUrl.trim() !== '') {
         setGlbUrl(glbUrl);
-        setIsGenerating(false); // Stop spinner when model is ready
+        setIsGenerating(false);
         showMessage("Model generated successfully!", "success");
         if (polling) {
           clearInterval(polling);
           setPolling(null);
         }
         
-        // Fetch and update generations count after successful generation
+        // Update generations count
         const authToken = localStorage.getItem('authToken');
         const profileResponse = await fetch(`${API.backendBase}/profile`, {
           headers: {
@@ -199,15 +199,28 @@ export default function Community() {
             detail: profileData.data.generationLeft 
           }));
         }
+        return true; // Indicate successful completion
       } else {
         console.log("Model generation completed but no valid model URL received", "warning");
         showMessage("Model is generating", "info");
+        return false; // Indicate ongoing generation
       }
-    } catch {
-      setIsGenerating(false); // Stop spinner on error
+    } catch (error) {
+      setIsGenerating(false);
       showMessage("Something went wrong!", "error");
+      if (polling) {
+        clearInterval(polling);
+        setPolling(null);
+      }
+      return false;
     }
-  }, [polling, showMessage]); 
+  }, []);
+
+  // Store handleGeneratedModel in a ref to avoid recreation
+  const handleGeneratedModelRef = useRef(handleGeneratedModel);
+  useEffect(() => {
+    handleGeneratedModelRef.current = handleGeneratedModel;
+  }, [handleGeneratedModel]);
 
   const handleObjUploadComplete = useCallback(async (success: boolean, taskId?: string) => {
     setLoading(false);
@@ -223,13 +236,13 @@ export default function Community() {
       // Start polling for the model
       if (polling) clearInterval(polling);
       const interval = setInterval(() => {
-        handleGeneratedModel();
-      }, 5000);
+        handleGeneratedModelRef.current();
+      }, 3000);
       setPolling(interval);
     } else {
       showMessage("Failed to upload OBJ file", "error");
     }
-  }, [showMessage, polling, handleGeneratedModel]);
+  }, [showMessage, polling, handleGeneratedModelRef]);
 
   const jobIdRef = useRef(jobId);
   jobIdRef.current = jobId;
@@ -370,7 +383,7 @@ export default function Community() {
         // Start polling
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
       }
@@ -397,7 +410,7 @@ export default function Community() {
         // Start polling
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
       }
@@ -423,7 +436,7 @@ export default function Community() {
         // Start polling for model updates
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
         localStorage.setItem('pollingInterval', interval.toString());
@@ -452,7 +465,7 @@ export default function Community() {
         // Start polling for model updates
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
         localStorage.setItem('pollingInterval', interval.toString());
@@ -525,7 +538,7 @@ export default function Community() {
         // Start polling
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
       }
@@ -566,7 +579,7 @@ export default function Community() {
         // Start polling for texture updates
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
-          handleGeneratedModel();
+          handleGeneratedModelRef.current();
         }, 5000);
         setPolling(interval);
         showMessage("Texture request sent. Generating...", "info");
@@ -756,7 +769,7 @@ export default function Community() {
                       type="primary"
                       icon={<Magic />}
                       onClick={handleGenerateModel}
-                      disabled={loading || (!image && !prompt)}
+                      disabled={loading || (!image && !prompt) || isGenerating}
                     >
                       {loading ? image ? "Uploading..." : "Generating..." : "Generate"}
                     </PrimaryButton>
@@ -816,7 +829,7 @@ export default function Community() {
                       icon={<Magic />}
                       type="primary"
                       onClick={handleTextureGenerateModel}
-                      disabled={(!texturePrompt && !textureImage)}
+                      disabled={(!texturePrompt && !textureImage) || loading || isGenerating}
                     >
                       {loading ? (textureImage ? "Uploading" : "Generating...") : "Generate"}
                     </PrimaryButton>
