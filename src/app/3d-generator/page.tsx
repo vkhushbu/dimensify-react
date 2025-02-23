@@ -514,38 +514,41 @@ export default function Community() {
     if (!await checkCredits()) return;
     
     try {
-      setLoading(true);
-      
-      // Convert image if needed
-      if (image) {
-        const convertedImage = await convertWebpToPng(image);
-        setImage(convertedImage);
-      }
-      
-      let response;
-      if (image) {
-        response = await generateModelFromImage(image);
-      } else if (prompt) {
-        response = await generateModel(prompt);
-      } else {
-        throw new Error("No image or prompt provided");
-      }
-      if (response?.taskId) {
-        setJobId(response.taskId);
-        localStorage.setItem("taskId", response.taskId);
-        showMessage("Model request sent. Generating...", "info");
+        setLoading(true);
+        setIsGenerating(true);  // Set generating state to true at start
         
-        // Start polling
-        if (polling) clearInterval(polling);
-        const interval = setInterval(() => {
-          handleGeneratedModelRef.current();
-        }, 5000);
-        setPolling(interval);
-      }
+        // Convert image if needed
+        if (image) {
+            const convertedImage = await convertWebpToPng(image);
+            setImage(convertedImage);
+        }
+        
+        let response;
+        if (image) {
+            response = await generateModelFromImage(image);
+        } else if (prompt) {
+            response = await generateModel(prompt);
+        } else {
+            throw new Error("No image or prompt provided");
+        }
+        
+        if (response?.taskId) {
+            setJobId(response.taskId);
+            localStorage.setItem("taskId", response.taskId);
+            showMessage("Model request sent. Generating...", "info");
+            
+            // Start polling
+            if (polling) clearInterval(polling);
+            const interval = setInterval(() => {
+                handleGeneratedModelRef.current();
+            }, 5000);
+            setPolling(interval);
+        }
     } catch (error) {
-      showMessage("Something went wrong!", "error");
+        setIsGenerating(false);  // Reset generating state on error
+        showMessage("Something went wrong!", "error");
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
   };
 
@@ -554,41 +557,41 @@ export default function Community() {
     if (!await checkCredits()) return;
     
     try {
-      setLoading(true);
-      setIsGenerating(true);
-      
-      // Convert image if needed
-      if (textureImage) {
-        const convertedImage = await convertWebpToPng(textureImage);
-        setTextureImage(convertedImage);
-      }
-      
-      let response;
-      if (textureImage) {
-        response = await generateTextureFromImage(textureImage, jobId || '');
-      } else if (texturePrompt) {
-        response = await generateTextureFromText(texturePrompt, jobId || '');
-      } else {
-        throw new Error("No texture image or prompt provided");
-      }
-
-      if (response?.taskId) {
-        setJobId(response.taskId);
-        localStorage.setItem("taskId", response.taskId);
+        setLoading(true);
+        setIsGenerating(true);  // Set generating state to true at start
         
-        // Start polling for texture updates
-        if (polling) clearInterval(polling);
-        const interval = setInterval(() => {
-          handleGeneratedModelRef.current();
-        }, 5000);
-        setPolling(interval);
-        showMessage("Texture request sent. Generating...", "info");
-      }
+        // Convert image if needed
+        if (textureImage) {
+            const convertedImage = await convertWebpToPng(textureImage);
+            setTextureImage(convertedImage);
+        }
+        
+        let response;
+        if (textureImage) {
+            response = await generateTextureFromImage(textureImage, jobId || '');
+        } else if (texturePrompt) {
+            response = await generateTextureFromText(texturePrompt, jobId || '');
+        } else {
+            throw new Error("No texture image or prompt provided");
+        }
+
+        if (response?.taskId) {
+            setJobId(response.taskId);
+            localStorage.setItem("taskId", response.taskId);
+            
+            // Start polling
+            if (polling) clearInterval(polling);
+            const interval = setInterval(() => {
+                handleGeneratedModelRef.current();
+            }, 5000);
+            setPolling(interval);
+            showMessage("Texture request sent. Generating...", "info");
+        }
     } catch (error) {
-      showMessage("Something went wrong!", "error");
-      setIsGenerating(false);
+        setIsGenerating(false);  // Reset generating state on error
+        showMessage("Something went wrong!", "error");
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
   };
 
