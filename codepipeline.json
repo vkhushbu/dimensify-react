@@ -35,7 +35,13 @@
                         "region": "us-east-1",
                         "namespace": "SourceVariables"
                     }
-                ]
+                ],
+                "onFailure": {
+                    "result": "RETRY",
+                    "retryConfiguration": {
+                        "retryMode": "ALL_ACTIONS"
+                    }
+                }
             },
             {
                 "name": "Build",
@@ -66,13 +72,19 @@
                         "region": "us-east-1",
                         "namespace": "BuildVariables"
                     }
-                ]
+                ],
+                "onFailure": {
+                    "result": "RETRY",
+                    "retryConfiguration": {
+                        "retryMode": "ALL_ACTIONS"
+                    }
+                }
             },
             {
-                "name": "Deploy",
+                "name": "deploy",
                 "actions": [
                     {
-                        "name": "Deploy-to-ECS",
+                        "name": "deploy-deimensify-react",
                         "actionTypeId": {
                             "category": "Deploy",
                             "owner": "AWS",
@@ -98,7 +110,7 @@
             }
         ],
         "version": 2,
-        "executionMode": "SERIAL",
+        "executionMode": "PARALLEL", 
         "pipelineType": "V2",
         "triggers": [
             {
@@ -117,10 +129,5 @@
                 }
             }
         ]
-    },
-    "metadata": {
-        "pipelineArn": "arn:aws:codepipeline:us-east-1:436881521282:dimensify-react",
-        "created": "2025-02-22T00:03:26.685000+01:00",
-        "updated": "2025-02-22T16:30:38.711000+01:00"
     }
 }

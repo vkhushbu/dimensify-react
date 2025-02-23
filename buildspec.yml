@@ -10,7 +10,7 @@ phases:
     commands:
       - echo Build started on `date`
       - echo Building the Docker image...
-      - docker build -t $IMAGE_URI .
+      - docker build -t $IMAGE_URI . --build-arg NEXT_PUBLIC_USE_TEST_PAYMENT=false
   post_build:
     commands:
       - echo Build completed on `date`

@@ -21,6 +21,8 @@ FROM node:18-alpine AS runner
 
 WORKDIR /app
 
+ARG NEXT_PUBLIC_USE_TEST_PAYMENT
+
 # Copy necessary files from builder
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
@@ -40,7 +42,7 @@ EXPOSE 8080
 # Set environment variables
 ENV PORT=8080
 ENV NODE_ENV=production
-ENV NEXT_PUBLIC_USE_TEST_PAYMENT=false
+ENV NEXT_PUBLIC_USE_TEST_PAYMENT=${NEXT_PUBLIC_USE_TEST_PAYMENT}
 
 # Start the application
 CMD ["node", "server.js"]
