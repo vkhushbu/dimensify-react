@@ -392,7 +392,7 @@ export default function Community() {
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
           handleGeneratedModelRef.current();
-        }, 5000);
+        }, 3000);
         setPolling(interval);
       }
     } catch (error) {
@@ -419,7 +419,7 @@ export default function Community() {
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
           handleGeneratedModelRef.current();
-        }, 5000);
+        }, 3000);
         setPolling(interval);
       }
     } catch (error) {
@@ -445,7 +445,7 @@ export default function Community() {
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
           handleGeneratedModelRef.current();
-        }, 5000);
+        }, 3000);
         setPolling(interval);
         localStorage.setItem('pollingInterval', interval.toString());
         
@@ -474,7 +474,7 @@ export default function Community() {
         if (polling) clearInterval(polling);
         const interval = setInterval(() => {
           handleGeneratedModelRef.current();
-        }, 5000);
+        }, 3000);
         setPolling(interval);
         localStorage.setItem('pollingInterval', interval.toString());
         
@@ -549,7 +549,7 @@ export default function Community() {
             // Start new polling interval
             const interval = setInterval(() => {
                 handleGeneratedModelRef.current();
-            }, 5000);
+            }, 3000);
             setPolling(interval);
         }
     } catch (error) {
@@ -597,7 +597,7 @@ export default function Community() {
             // Start new polling interval
             const interval = setInterval(() => {
                 handleGeneratedModelRef.current();
-            }, 5000);
+            }, 3000);
             setPolling(interval);
             showMessage("Texture request sent. Generating...", "info");
         }
