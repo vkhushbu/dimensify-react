@@ -1,18 +1,18 @@
-import { API } from './api-constants';
+const assetServerBase = "http://98.80.16.200:9001";
 
 export const getGlbUrl = (glbUrl: string) => {
     const url = glbUrl.replace('output/', '');
-    return `${API.assetServerBase}/${url}`;
+    return `${assetServerBase}/${url}`;
 }
 
 export const getGlbZipUrl = (zipPath: string) => {
     if (!zipPath) return null;
     const url = zipPath.replace('output/', '');
-    return `${API.assetServerBase}/${url}`;
+    return `${assetServerBase}/${url}`;
 };
 
 export const getObjZipUrl = (zipPath: string) => {
     if (!zipPath) return null;
     const url = zipPath.replace('output/', '');
-    return `${API.assetServerBase}/${url}`;
+    return `${assetServerBase}/${url}`;
 };
