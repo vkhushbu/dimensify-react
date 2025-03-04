@@ -1,11 +1,11 @@
-const backendBase = "https://gen.dimensify.ai:78";
-const assetServerBase = "https://3d-asset.dimensify.ai:97";
-// const backendBase = "http://98.80.16.200:8011";
-// const assetServerBase = "http://98.80.16.200:9001";
+// const backendBase = "https://gen.dimensify.ai:78";
+// const assetServerBase = "https://3d-asset.dimensify.ai:97";
+const backendBase = "https://gen1.dimensify.ai";
+// const assetServerBase = "https://3d-asset1.dimensify.ai";
 
 export const API = {
   backendBase,  // For backend API calls
-  assetServerBase, // For 3D assets
+  // assetServerBase, // For 3D assets
   LOGIN: `${backendBase}/api/v1/auth/authenticate`,
   REGISTER: `${backendBase}/api/v1/auth/register`,
   PROFILE: `${backendBase}/profile`,

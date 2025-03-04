@@ -519,6 +519,29 @@ export default function Community() {
 
   const handleGenerateModel = async () => {
     if (!checkAuth()) return;
+    
+    // Check generations count first
+    const authToken = localStorage.getItem('authToken');
+    try {
+        const response = await fetch(`${API.backendBase}/profile`, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        });
+        const data = await response.json();
+        if (data.data?.generationLeft <= 0) {
+            notification.warning({
+                message: "No Generations Left",
+                description: "Please buy a plan to continue generating models.",
+                duration: 4
+            });
+            return;
+        }
+    } catch (error) {
+        console.error('Error checking generations:', error);
+    }
+
+    // Continue with existing functionality
     if (!await checkCredits()) return;
     
     try {
@@ -534,7 +557,9 @@ export default function Community() {
         let response;
         if (image) {
             const convertedImage = await convertWebpToPng(image);
+            console.log("sending image request ");
             response = await generateModelFromImage(convertedImage);
+            
         } else if (prompt) {
             response = await generateModel(prompt);
         } else {
@@ -557,11 +582,35 @@ export default function Community() {
         showMessage("Something went wrong!", "error");
     } finally {
         setLoading(false);
+        updateGenerationsCount(); // Update the count after generation
     }
   };
 
   const handleTextureGenerateModel = async () => {
     if (!checkAuth()) return;
+    
+    // Check generations count first
+    const authToken = localStorage.getItem('authToken');
+    try {
+        const response = await fetch(`${API.backendBase}/profile`, {
+            headers: {
+                'Authorization': `Bearer ${authToken}`
+            }
+        });
+        const data = await response.json();
+        if (data.data?.generationLeft <= 0) {
+            notification.warning({
+                message: "No Generations Left",
+                description: "Please buy a plan to continue generating models.",
+                duration: 4
+            });
+            return;
+        }
+    } catch (error) {
+        console.error('Error checking generations:', error);
+    }
+
+    // Continue with existing functionality
     if (!await checkCredits()) return;
     
     try {
@@ -606,6 +655,7 @@ export default function Community() {
         showMessage("Something went wrong!", "error");
     } finally {
         setLoading(false);
+        updateGenerationsCount(); // Update the count after generation
     }
   };
 
