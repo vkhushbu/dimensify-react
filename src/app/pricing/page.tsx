@@ -5,7 +5,6 @@ import styled from "styled-components";
 import { useEffect, useState } from "react";
 import AuthSidebar from "@/components/auth-sidebar";
 import { useRouter } from 'next/navigation';
-import { API } from "@/utils";
 
 const PricingCard = styled.div`
   background: white;
@@ -112,50 +111,54 @@ const PricingPage = () => {
       console.log('Setting up EventSource');
       const authToken = localStorage.getItem('authToken');
       
-      // Pass token as URL parameter
-      const events = new EventSource(`/api/payment-events?token=${authToken}`);
-      
-      events.onopen = () => {
-        console.log('EventSource connection opened with token:', authToken);
-      };
-      
-      events.onmessage = (event) => {
-        console.log('Received event:', event.data);
-        try {
-          const data = JSON.parse(event.data);
-          if (data.plan && data.isNewPlan) {
-            console.log('Setting new active plan to:', data.plan);
-            setActivePlan(data.plan);
-            localStorage.setItem("activePlan", data.plan);
-            
-            // Force reload to show new plan status
-            window.location.reload();
+      const setupEventSource = () => {
+        const events = new EventSource(`/api/payment-events?token=${authToken}`, {
+          withCredentials: true // Add this if needed for CORS
+        });
+        
+        events.onopen = () => {
+          console.log('EventSource connection opened with token:', authToken);
+        };
+        
+        events.onmessage = (event) => {
+          console.log('Received event:', event.data);
+          
+          // Ignore ping messages
+          if (event.data === 'ping') {
+            return;
           }
-        } catch (error) {
-          console.error('Error parsing event data:', error);
-        }
+          
+          try {
+            const data = JSON.parse(event.data);
+            // Check if plan data exists and update active plan
+            if (data.plan) {
+              console.log('Setting new active plan to:', data.plan);
+              setActivePlan(data.plan);
+              localStorage.setItem("activePlan", data.plan);
+              
+              // Only reload if it's a new plan
+              if (data.isNewPlan) {
+                window.location.reload();
+              }
+            }
+          } catch (error) {
+            console.error('Error parsing event data:', error);
+          }
+        };
+
+        events.onerror = (error) => {
+          console.error('EventSource error:', error);
+          events.close();
+          setTimeout(setupEventSource, 5000);
+        };
+
+        return events;
       };
 
-      events.onerror = (error) => {
-        console.error('EventSource error:', error);
-        // Try to reconnect
-        setTimeout(() => {
-          events.close();
-          new EventSource('/api/payment-events');
-        }, 1000);
-      };
-
-      // Keep connection alive
-      const keepAlive = setInterval(() => {
-        if (events.readyState === EventSource.CLOSED) {
-          events.close();
-          new EventSource('/api/payment-events');
-        }
-      }, 30000);
+      const events = setupEventSource();
 
       return () => {
         console.log('Cleaning up EventSource');
-        clearInterval(keepAlive);
         events.close();
       };
     }

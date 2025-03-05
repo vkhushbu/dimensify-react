@@ -7,15 +7,22 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16'
 });
 
-const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET!;
-
 export async function POST(req: Request) {
+  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!endpointSecret) {
+    return NextResponse.json(
+      { error: 'Webhook secret not configured' }, 
+      { status: 500 }
+    );
+  }
+
   console.log('Webhook endpoint hit');
 
   try {
     const body = await req.text();
     const headersList = await headers();
     const sig = headersList.get('stripe-signature');
+    console.log('stripe-signature',sig);
 
     if (!sig) {
       console.error('No Stripe signature found');
@@ -31,6 +38,7 @@ export async function POST(req: Request) {
     }
 
     // Handle the event
+    console.error('Before switch event succeeded');
     switch (event.type) {
       case "payment_intent.succeeded":
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
@@ -42,23 +50,24 @@ export async function POST(req: Request) {
         switch (paymentIntent.amount) {
           case 200: // $2.00
             plan = 'spark';
-            planType = 'BASIC_CREDITS';
+            planType = 'SPARK_CREDITS';
+            console.log('Spark plan activated');
             break;
-          case 500: // $5.00
+          case 1500: // $15.00
             plan = 'ignite';
-            planType = 'MIDDLE_CREDITS';
+            planType = 'IGNITE_CREDITS';
             break;
-          case 1000: // $10.00
+          case 8000: // $80.00
             plan = 'blaze';
-            planType = 'HIGH_CREDITS';
+            planType = 'BLAZE_CREDITS';
             break;
         }
 
         if (plan && global.paymentEventController) {
-          // Send event for UI update
           const encoder = new TextEncoder();
+          // Send both the display plan name and backend plan type
           const eventData = `data: ${JSON.stringify({ 
-            plan,
+            plan: plan.toLowerCase(),
             planType,
             isNewPlan: true,
             creditType: planType
@@ -77,6 +86,7 @@ export async function POST(req: Request) {
               return NextResponse.json({ error: 'No auth token found' }, { status: 400 });
             }
 
+            console.log('Sending credit_type:', planType);
             // Send credit_type as query parameter
             const response = await fetch(`${API.backendBase}/update/price/plan?credit_type=${planType}`, {
               method: 'POST',
@@ -85,6 +95,8 @@ export async function POST(req: Request) {
                 'Authorization': `Bearer ${authToken}`
               }
             });
+            console.log('Sent credit_type:', planType);
+            console.log('Response:', response);
 
             const responseText = await response.text();
             console.log('Backend plan update response:', responseText);
