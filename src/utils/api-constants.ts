@@ -1,7 +1,7 @@
-// const backendBase = "https://gen.dimensify.ai:78";
-// const assetServerBase = "https://3d-asset.dimensify.ai:97";
+
 const backendBase = "https://gen-lb.dimensify.ai";
-// const assetServerBase = "https://3d-asset1.dimensify.ai";
+// const backendBase = "http://87.140.18.238:78";
+
 
 export const API = {
   backendBase,  // For backend API calls

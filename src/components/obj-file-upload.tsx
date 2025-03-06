@@ -1,5 +1,4 @@
-// Utility class for handling OBJ file
-//  uploads
+// Utility class for handling OBJ file uploads
 import { API } from "@/utils/api-constants";
 
 export interface UploadModelResponse {
@@ -17,42 +16,34 @@ export class ObjFileUploader {
     }
   ): Promise<UploadModelResponse> {
     config.onUploadStart();
-    const CHUNK_SIZE = 1024 * 1024; // 1MB chunks
-    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
-    let lastResponse: UploadModelResponse = { success: false };
 
     try {
-      for (let i = 0; i < totalChunks; i++) {
-        const start = i * CHUNK_SIZE;
-        const end = Math.min(start + CHUNK_SIZE, file.size);
-        const chunk = file.slice(start, end);
+      const formData = new FormData();
+      // formData.append('file', file);
+      formData.append('chunk', file, file.name);
+      formData.append('chunkNumber', "1");
+      formData.append('totalChunks', "1");
+      formData.append('fileName', file.name);
 
-        const formData = new FormData();
-        formData.append('chunk', chunk, file.name);
-        formData.append('chunkNumber', (i + 1).toString());
-        formData.append('totalChunks', totalChunks.toString());
-        formData.append('fileName', file.name);
+      const response = await fetch(`${API.UPLOAD_OBJ}`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken") || ""}`,
+        },
+      });
 
-        const response = await fetch(`${API.UPLOAD_OBJ}`, {
-          method: 'POST',
-          body: formData,
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken") || ""}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Upload failed with status ${response.status}`);
-        }
-
-        lastResponse = await response.json();
-        
-        if (i === totalChunks - 1 && lastResponse.taskId) {
-          config.onUploadComplete(true, lastResponse.taskId);
-        }
+      if (!response.ok) {
+        throw new Error(`Upload failed with status ${response.status}`);
       }
 
-      return lastResponse;
+      const data = await response.json();
+      
+      if (data.taskId) {
+        config.onUploadComplete(true, data.taskId);
+      }
+
+      return data;
     } catch (error) {
       console.error('Upload failed:', error);
       config.onUploadComplete(false);
