@@ -3,6 +3,9 @@ version: 0.2
 phases:
   pre_build:
     commands:
+      - echo Logging in to Docker Hub...
+      - echo *******! | docker login -u khushbuv84 --password-stdin 
+      - docker login -u khushbuv84 -p M2i5r1a1g0e!
       - echo Logging in to Amazon ECR...
       - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 436881521282.dkr.ecr.us-east-1.amazonaws.com
       - IMAGE_URI=436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest
