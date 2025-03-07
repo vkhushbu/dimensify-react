@@ -17,6 +17,18 @@ const FooterContainer = styled.footer`
 const DimensifyTitle = styled.h1`
   font-size: 228px;
   color: white;
+  text-align: center;
+  word-break: break-word;
+  line-height: 1;
+  
+  @media (max-width: 768px) {
+    font-size: 150px;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 55px;
+    margin: 20px 0;
+  }
 `;
 
 const CustomLink = styled(Link)`

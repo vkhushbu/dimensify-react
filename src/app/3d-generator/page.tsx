@@ -103,6 +103,13 @@ const DeleteButton = styled.button`
   }
 `;
 
+const ResponsiveImage = styled(Image)`
+  @media (max-width: 480px) {
+    width: 340px !important;
+    height: 500px !important;
+  }
+`;
+
 export default function Community() {
   const { showMessage } = useMessage();
   const [prompt, setPrompt] = useState("");
@@ -737,11 +744,12 @@ export default function Community() {
         <ResponsiveFlexBox $width="100%" $gap="50">
           <FlexBox $width="50%" $height="300px">
             <RelativeContainer>
-              <Image
+              <ResponsiveImage
                 src="/images/grid-generator.png"
                 height={680}
                 width={621}
                 alt="3D Model will appear here"
+                priority
               />
               <CenteredData>
                 {glbUrl ? (
