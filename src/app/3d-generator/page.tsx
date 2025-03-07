@@ -140,6 +140,9 @@ export default function Community() {
   // Add one state for tracking generation
   const [isGenerating, setIsGenerating] = useState(false);
 
+  // Add a new state for button disable
+  const [isButtonDisabled, setIsButtonDisabled] = useState(false);
+
   // Add these handlers
   const handleObjUploadStart = useCallback(() => {
     setShowModelViewer(false);
@@ -527,69 +530,55 @@ export default function Community() {
   const handleGenerateModel = async () => {
     if (!checkAuth()) return;
     
-    // Check generations count first
-    const authToken = localStorage.getItem('authToken');
     try {
-        const response = await fetch(`${API.backendBase}/profile`, {
-            headers: {
-                'Authorization': `Bearer ${authToken}`
-            }
-        });
-        const data = await response.json();
-        if (data.data?.generationLeft <= 0) {
-            notification.warning({
-                message: "No Generations Left",
-                description: "Please buy a plan to continue generating models.",
-                duration: 4
-            });
-            return;
-        }
-    } catch (error) {
-        console.error('Error checking generations:', error);
-    }
+      setIsButtonDisabled(true); // Disable immediately on click
+      
+      if (!await checkCredits()) {
+        setIsButtonDisabled(false); // Re-enable if credits check fails
+        return;
+      }
 
-    // Continue with existing functionality
-    if (!await checkCredits()) return;
-    
-    try {
-        setLoading(true);
-        setIsGenerating(true);
-        
-        // Clear any existing polling first
-        if (polling) {
-            clearInterval(polling);
-            setPolling(null);
-        }
-        
-        let response;
-        if (image) {
-            const convertedImage = await convertWebpToPng(image);
-            console.log("sending image request ");
-            response = await generateModelFromImage(convertedImage);
-            
-        } else if (prompt) {
-            response = await generateModel(prompt);
-        } else {
-            throw new Error("No image or prompt provided");
-        }
-        
-        if (response?.taskId) {
-            setJobId(response.taskId);
-            localStorage.setItem("taskId", response.taskId);
-            showMessage("Model request sent. Generating...", "info");
-            
-            // Start new polling interval
-            const interval = setInterval(() => {
-                handleGeneratedModelRef.current();
-            }, 3000);
-            setPolling(interval);
-        }
-    } catch (error) {
-        setIsGenerating(false);
-        showMessage("Something went wrong!", "error");
-    } finally {
+      setLoading(true);
+      setIsGenerating(true);
+
+      let response;
+      if (image) {
+        response = await generateModelFromImage(image);
+      } else if (prompt) {
+        response = await generateModel(prompt);
+      } else {
+        showMessage("Please provide an image or prompt", "error");
+        setIsButtonDisabled(false); // Re-enable if no input
         setLoading(false);
-        updateGenerationsCount(); // Update the count after generation
+        setIsGenerating(false);
+        return;
+      }
+
+      if (response.taskId) {
+        setJobId(response.taskId);
+        localStorage.setItem("taskId", response.taskId);
+        jobIdRef.current = response.taskId;
+        
+        // Start polling
+        const interval = setInterval(async () => {
+          const success = await handleGeneratedModel();
+          if (success) {
+            clearInterval(interval);
+            setLoading(false);
+            // Don't re-enable button on success
+          }
+        }, 5000);
+        
+        setPolling(interval);
+      } else {
+        throw new Error('No task ID received');
+      }
+    } catch (error) {
+      console.error('Generation failed:', error);
+      showMessage("Failed to generate model", "error");
+      setLoading(false);
+      setIsGenerating(false);
+      setIsButtonDisabled(false); // Re-enable on error
     }
   };
 
@@ -844,7 +833,7 @@ export default function Community() {
                       type="primary"
                       icon={<Magic />}
                       onClick={handleGenerateModel}
-                      disabled={loading || (!image && !prompt) || isGenerating}
+                      disabled={isButtonDisabled || (!image && !prompt) || isGenerating}
                     >
                       {loading ? image ? "Uploading..." : "Generating..." : "Generate"}
                     </PrimaryButton>
