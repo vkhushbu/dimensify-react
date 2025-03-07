@@ -5,7 +5,7 @@ phases:
     commands:
       - echo Logging in to Docker Hub...
       - echo *******! | docker login -u khushbuv84 --password-stdin 
-      - docker login -u khushbuv84 -p dckr_pat_rO-w-1FZ08jBE6ANiwSHwo6hIUs
+      - sudo docker login -u khushbuv84 -p dckr_pat_rO-w-1FZ08jBE6ANiwSHwo6hIUs
       - echo Logging in to Amazon ECR...
       - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 436881521282.dkr.ecr.us-east-1.amazonaws.com
       - IMAGE_URI=436881521282.dkr.ecr.us-east-1.amazonaws.com/dimensify/dimensify-react:latest
