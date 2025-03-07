@@ -34,12 +34,32 @@ const Instructions = styled.p`
   margin-top: 6px;
 `;
 
+const CameraButton = styled.button`
+  background: ${props => props.theme.token.colorPrimary};
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  margin-top: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const HiddenInput = styled.input`
+  display: none;
+`;
+
 interface DragDropUploadProps {
   onFileUpload: (file: File) => void;
-  image: string | null; // Add image prop
+  image: string | null;
 }
 
-// Define the type for the ref
 export interface DragDropUploadRef {
   reset: () => void;
 }
@@ -49,16 +69,17 @@ const DragDropUpload = forwardRef<DragDropUploadRef, DragDropUploadProps>(
     const onDrop = useCallback(
       (acceptedFiles: File[]) => {
         if (acceptedFiles.length > 0) {
-          const file = acceptedFiles[0];
-        //   resizeImage(file, 200, 200, (resizedImage) => {
-            onFileUpload(file); // Send the original file to the parent component
-        //   });
+          onFileUpload(acceptedFiles[0]);
         }
       },
       [onFileUpload]
     );
 
- 
+    const handleCameraCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.files && event.target.files[0]) {
+        onFileUpload(event.target.files[0]);
+      }
+    };
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
       onDrop,
@@ -67,39 +88,54 @@ const DragDropUpload = forwardRef<DragDropUploadRef, DragDropUploadProps>(
         "image/jpeg": [".jpg", ".jpeg"],
         "image/webp": [".webp"],
       },
-      maxSize: 30 * 1024 * 1024, // 30MB max file size
+      maxSize: 30 * 1024 * 1024,
     });
 
-    // Expose the reset method via ref
     useImperativeHandle(ref, () => ({
       reset: () => {
-        // No need to reset internal state since it's controlled by the parent
-        onFileUpload(null as unknown as File); // Pass a dummy file to trigger reset
+        onFileUpload(null as unknown as File);
       },
     }));
 
     return (
-      <StyledDropzone
-        {...getRootProps()}
-        style={{ borderColor: isDragActive ? "#6b7280" : "#d1d5db" }}
-      >
-        <input {...getInputProps()} />
-        {image ? (
-          <ImagePreview src={image} alt="Uploaded Image" />
-        ) : (
-          <div>
-            <AddPhoto width={40} height={40} />
-            <Instructions>
-              <strong>Click to upload or Drag & Drop</strong>
-            </Instructions>
-            <Instructions>Supported Formats: .png, .jpg, .jpeg, .webp</Instructions>
-            <Instructions>Max Size: 30MB</Instructions>
-          </div>
-        )}
-      </StyledDropzone>
+      <div>
+        <StyledDropzone
+          {...getRootProps()}
+          style={{ borderColor: isDragActive ? "#6b7280" : "#d1d5db" }}
+        >
+          <input {...getInputProps()} />
+          {image ? (
+            <ImagePreview src={image} alt="Uploaded Image" />
+          ) : (
+            <div>
+              <AddPhoto width={40} height={40} />
+              <Instructions>
+                <strong>Click to upload or Drag & Drop</strong>
+              </Instructions>
+              <Instructions>Supported Formats: .png, .jpg, .jpeg, .webp</Instructions>
+              <Instructions>Max Size: 30MB</Instructions>
+            </div>
+          )}
+        </StyledDropzone>
+        
+        <HiddenInput
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handleCameraCapture}
+          id="camera-input"
+        />
+        <CameraButton 
+          onClick={() => document.getElementById('camera-input')?.click()}
+          type="button"
+        >
+          📸 Take Photo
+        </CameraButton>
+      </div>
     );
   }
 );
+
 DragDropUpload.displayName = "DragDropUpload";
 
 export default DragDropUpload;
