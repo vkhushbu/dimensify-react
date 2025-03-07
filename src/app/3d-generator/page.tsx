@@ -1,5 +1,5 @@
 "use client";
-
+// make responsive
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import {
