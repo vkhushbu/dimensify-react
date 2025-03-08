@@ -665,9 +665,14 @@ export default function Community() {
       };
       reader.readAsDataURL(file);
       
-      // Reset button states when new file is uploaded
+      // Reset all states including model viewer
       setIsButtonDisabled(false);
       setIsGenerating(false);
+      setGlbUrl(null);  // Clear previous model
+      if (polling) {    // Clear any existing polling
+        clearInterval(polling);
+        setPolling(null);
+      }
     } else {
       setImage(null);
       setImagePreview(null);
