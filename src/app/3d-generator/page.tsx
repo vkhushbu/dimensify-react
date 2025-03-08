@@ -655,13 +655,23 @@ export default function Community() {
     }
   };
 
-  const handleFileUpload = (uploadedFile: File) => {
-    setPrompt("")
-    resizeImage(uploadedFile, 200, 200, (resizedImage) => {
-      setImage(uploadedFile); // Set the original file
-      setImagePreview(resizedImage); // Set the resized image for preview
-      showMessage(`Selected file: ${uploadedFile.name}`, "info");
-    });
+  const handleFileUpload = (file: File | null) => {
+    if (file) {
+      setImage(file);
+      setPrompt(''); // Clear prompt when image is uploaded
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+      
+      // Reset button states when new file is uploaded
+      setIsButtonDisabled(false);
+      setIsGenerating(false);
+    } else {
+      setImage(null);
+      setImagePreview(null);
+    }
   };
 
 
@@ -724,6 +734,12 @@ export default function Community() {
       } catch (error) {
         showMessage("Error downloading the file", "error");
       }
+    }
+  };
+
+  const handleCameraCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      onDrop(Array.from(event.target.files));
     }
   };
 
