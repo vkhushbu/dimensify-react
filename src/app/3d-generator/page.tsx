@@ -20,6 +20,7 @@ import {
   generateTextureFromText,
   generateTextureFromImage,
   generatedModel,
+  renderModel
 } from "@/services/model";
 import { useMessage } from "@/context/message-context";
 import { HrLine } from "@/components/common";
@@ -528,13 +529,25 @@ export default function Community() {
   };
 
   const handleGenerateModel = async () => {
+    // Check for auth token first
+    const authToken = localStorage.getItem('authToken');
+    if (!authToken) {
+      notification.info({
+        message: "Login Required",
+        description: "Please login to generate new models",
+        duration: 4
+      });
+      return;
+    }
+
+    // Continue with existing auth and credits check
     if (!checkAuth()) return;
     
     try {
-      setIsButtonDisabled(true); // Disable immediately on click
+      setIsButtonDisabled(true);
       
       if (!await checkCredits()) {
-        setIsButtonDisabled(false); // Re-enable if credits check fails
+        setIsButtonDisabled(false);
         return;
       }
 
@@ -747,6 +760,39 @@ export default function Community() {
       onDrop(Array.from(event.target.files));
     }
   };
+
+  // Add this useEffect to handle taskId from URL
+  useEffect(() => {
+    const taskId = searchParams.get('taskid');
+    console.log("URL params changed, taskId:", taskId);
+    
+    if (taskId) {
+      setJobId(taskId);
+      setIsGenerating(true);
+      console.log("if taskid, taskId:", taskId);
+
+      const fetchModel = async () => {
+        try {
+          console.log("Attempting to render model:", taskId);
+          const response = await renderModel(taskId);
+          if (response.glb) {
+            setGlbUrl(getGlbUrl(response.glb));
+            setIsGenerating(false);
+          } else {
+            showMessage("Model not found", "error");
+            setIsGenerating(false);
+          }
+        } catch (error) {
+          console.error('Error rendering model:', error);
+          setIsGenerating(false);
+          showMessage("Failed to render model", "error");
+        }
+      };
+
+      // Single call to render model
+      fetchModel();
+    }
+  }, [searchParams, showMessage]);
 
   return (
     <App>

@@ -1,5 +1,6 @@
 import fetcher from "../utils/fetcher";
-import { API } from "@/utils";
+import { API } from "../utils/api-constants";
+console.log('Imported API object:', API);
 
 /**
  * Get a model based on a given taskId.
@@ -13,6 +14,7 @@ export type GeneratedModelResponse = {
   obj?: string;
   taskId?: string;
   message?: string;
+  qr_code?: string;
 };
 
 export const generatedModel = async (
@@ -26,6 +28,24 @@ export const generatedModel = async (
 
     return response;
   } catch (error: unknown) {
+    return { message: error instanceof Error ? error.message : "An unknown error occurred" };
+  }
+};
+
+export const renderModel = async (
+  taskId: string,
+): Promise<GeneratedModelResponse> => {
+  try {
+    console.log('Inside renderModel - API object:', API);
+    console.log('Inside renderModel - QR_CODE_RENDER:', API.QR_CODE_RENDER);
+    const response = await fetcher<GeneratedModelResponse>(
+      `${API.QR_CODE_RENDER}?taskId=${taskId}`,
+      "GET"
+    );
+
+    return response;
+  } catch (error: unknown) {
+    console.error('API Error:', error);
     return { message: error instanceof Error ? error.message : "An unknown error occurred" };
   }
 };
