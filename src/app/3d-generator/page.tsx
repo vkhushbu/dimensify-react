@@ -551,8 +551,15 @@ export default function Community() {
         return;
       }
 
+      // Clear any existing polling first
+      if (polling) {
+        clearInterval(polling);
+        setPolling(null);
+      }
+
       setLoading(true);
       setIsGenerating(true);
+      setGlbUrl(null); // Clear previous model
 
       let response;
       if (image) {
@@ -561,7 +568,7 @@ export default function Community() {
         response = await generateModel(prompt);
       } else {
         showMessage("Please provide an image or prompt", "error");
-        setIsButtonDisabled(false); // Re-enable if no input
+        setIsButtonDisabled(false);
         setLoading(false);
         setIsGenerating(false);
         return;
@@ -572,13 +579,12 @@ export default function Community() {
         localStorage.setItem("taskId", response.taskId);
         jobIdRef.current = response.taskId;
         
-        // Start polling
+        // Start new polling
         const interval = setInterval(async () => {
           const success = await handleGeneratedModel();
           if (success) {
             clearInterval(interval);
             setLoading(false);
-            // Don't re-enable button on success
           }
         }, 5000);
         
@@ -794,6 +800,12 @@ export default function Community() {
     }
   }, [searchParams, showMessage]);
 
+  // Update the prompt change handler
+  const handlePromptChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPrompt(e.target.value);
+    setIsButtonDisabled(false); // Re-enable button when user types new prompt
+  };
+
   return (
     <App>
       <ResponsiveContainer className="mt-5 mb-5">
@@ -885,8 +897,8 @@ export default function Community() {
                     <CustomInput
                       placeholder="Prompt"
                       value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
-                      onKeyDown={handleKeyDownGenerate} // Call handleKeyDown on key press
+                      onChange={handlePromptChange}  // Use new handler instead of inline
+                      onKeyDown={handleKeyDownGenerate}
                       disabled={loading}
                     />
                   </FlexBox>
