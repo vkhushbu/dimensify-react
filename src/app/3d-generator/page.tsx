@@ -112,6 +112,22 @@ const ResponsiveImage = styled(Image)`
   }
 `;
 
+const QRCodeContainer = styled.div`
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: white;
+  padding: 5px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  
+  img {
+    width: 80px;
+    height: 80px;
+  }
+`;
+
 export default function Community() {
   const { showMessage } = useMessage();
   const [prompt, setPrompt] = useState("");
@@ -120,6 +136,7 @@ export default function Community() {
   const [imagePreview, setImagePreview] = useState<string | null>(null); // Add imagePreview state
   const [jobId, setJobId] = useState<string | null>(null);
   const [glbUrl, setGlbUrl] = useState<string | null>(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   const [texturePrompt, setTexturePrompt] = useState("");
   const [textureImage, setTextureImage] = useState<File | null>(null);
   const [polling, setPolling] = useState<NodeJS.Timeout | null>(null);
@@ -186,7 +203,6 @@ export default function Community() {
   const handleGeneratedModel = useCallback(async () => {
     if (!jobIdRef.current) return;
     try {
-      // Show message for each polling request
       antNotification.info({
         message: "Model is generating",
         duration: 1.5,
@@ -194,12 +210,11 @@ export default function Community() {
       });
       
       const response = await generatedModel(jobIdRef.current);
-      const glbUrl = response.glb ? getGlbUrl(response.glb as string) : null;
       
-      // Check if model generation is complete by checking glb field
       if (response.glb) {
         const glbUrl = getGlbUrl(response.glb);
         setGlbUrl(glbUrl);
+        setQrCodeUrl(response.qr_code || null);
         setIsGenerating(false);
         showMessage("Model generated successfully!", "success");
         if (polling) {
@@ -837,6 +852,11 @@ export default function Community() {
                 {glbUrl ? (
                   <RelativeContainer>
                     <ModelViewer src={glbUrl} />
+                    {qrCodeUrl && (
+                      <QRCodeContainer>
+                        <img src={qrCodeUrl} alt="QR Code" />
+                      </QRCodeContainer>
+                    )}
                     {activeSection === "edit" && (
                       <DeleteButton
                         onClick={() => {
