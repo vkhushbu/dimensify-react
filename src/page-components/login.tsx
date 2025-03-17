@@ -69,6 +69,7 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: yupResolver(validationSchema),
@@ -81,11 +82,16 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
 
   useEffect(() => {
     setErrorMessage(null);
-    return () => setErrorMessage(null);
-  }, []);
+    reset();
+    return () => {
+      setErrorMessage(null);
+      reset();
+    };
+  }, [reset]);
 
   const handleShowPage = (page: "login" | "register" | "change-password" | "forgot-password" | "edit-profile") => {
     setErrorMessage(null);
+    reset();
     showPage(page);
   };
 
@@ -101,16 +107,18 @@ const Login: React.FC<LoginProps> = ({ showPage, onClose, setIsAuthenticated }) 
         setIsAuthenticated(true);
         onClose();
       } else {
-        showMessage(result.error ?? "Something went wrong", "error");
+        setErrorMessage(result.error ?? "Invalid credentials. Please try again.");
       }
     } catch {
-      showMessage("An error occurred", "error");
+      setErrorMessage("An error occurred during login. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
+    setErrorMessage(null);
+    reset();
     try {
       const response = await fetch(API.GOOGLE_VERIFY, {
         method: 'POST',

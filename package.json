@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "dev": "next dev",
-        "dev:local": "NEXT_PUBLIC_USE_TEST_PAYMENT=true next dev",
+        "dev:local": "NODE_ENV=development NEXT_PUBLIC_USE_TEST_PAYMENT=true next dev",
         "dev:env": "NEXT_PUBLIC_USE_ENV=true next dev",
         "build": "next build",
         "start": "next start",

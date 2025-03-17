@@ -8,6 +8,7 @@ import {
   DividerLine,
   FlexBox,
   PrimaryButton,
+  LinkButton
 } from "@/components";
 import { CustomInput } from "@/components/form-elements";
 import Format from "@/icons/format";
@@ -136,7 +137,7 @@ export default function Community() {
   // Add these state variables
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
-  const { notification } = App.useApp();
+  const { notification: antNotification } = App.useApp();  // Get notification from App context
 
   // Add one state for tracking generation
   const [isGenerating, setIsGenerating] = useState(false);
@@ -532,7 +533,7 @@ export default function Community() {
     // Check for auth token first
     const authToken = localStorage.getItem('authToken');
     if (!authToken) {
-      notification.info({
+      antNotification.info({
         message: "Login Required",
         description: "Please login to generate new models",
         duration: 4
@@ -546,7 +547,20 @@ export default function Community() {
     try {
       setIsButtonDisabled(true);
       
-      if (!await checkCredits()) {
+      const showNoCreditsNotification = (message: string) => {
+        antNotification.warning({
+          message: "No Generations Left",
+          description: message,
+          duration: 6,
+          btn: (
+            <LinkButton type="primary" onClick={() => window.location.href = '/pricing'}>
+              Buy Plan
+            </LinkButton>
+          )
+        });
+      };
+
+      if (!await checkCredits(showNoCreditsNotification)) {
         setIsButtonDisabled(false);
         return;
       }
@@ -602,31 +616,31 @@ export default function Community() {
   };
 
   const handleTextureGenerateModel = async () => {
-    if (!checkAuth()) return;
-    
-    // Check generations count first
     const authToken = localStorage.getItem('authToken');
-    try {
-        const response = await fetch(`${API.backendBase}/profile`, {
-            headers: {
-                'Authorization': `Bearer ${authToken}`
-            }
-        });
-        const data = await response.json();
-        if (data.data?.generationLeft <= 0) {
-            notification.warning({
-                message: "No Generations Left",
-                description: "Please buy a plan to continue generating models.",
-                duration: 4
-            });
-            return;
-        }
-    } catch (error) {
-        console.error('Error checking generations:', error);
+    if (!authToken) {
+      antNotification.info({
+        message: "Login Required",
+        description: "Please login to generate new models",
+        duration: 4
+      });
+      return;
     }
+    if (!checkAuth()) return;
 
-    // Continue with existing functionality
-    if (!await checkCredits()) return;
+    const showNoCreditsNotification = (message: string) => {
+      antNotification.warning({
+        message: "No Generations Left",
+        description: message,
+        duration: 6,
+        btn: (
+          <PrimaryButton type="primary" onClick={() => window.location.href = '/pricing'}>
+            Buy Plan
+          </PrimaryButton>
+        )
+      });
+    };
+
+    if (!await checkCredits(showNoCreditsNotification)) return;
     
     try {
         setLoading(true);

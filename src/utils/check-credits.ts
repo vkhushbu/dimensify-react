@@ -1,7 +1,6 @@
-import { Modal } from 'antd';
 import { API } from './api-constants';
 
-export async function checkCredits(): Promise<boolean> {
+export async function checkCredits(showModal?: (message: string) => void): Promise<boolean> {
   try {
     const authToken = localStorage.getItem('authToken');
     console.log('Checking credits with token:', authToken);
@@ -20,15 +19,10 @@ export async function checkCredits(): Promise<boolean> {
     console.log('Generations left:', generationsLeft);
     
     if (generationsLeft <= 0) {
-      console.log('No credits available');
-      Modal.warning({
-        title: 'No Credits Left',
-        content: 'You have no generations left. Please purchase a plan to continue generating.',
-        okText: 'Buy Plan',
-        onOk: () => {
-          window.location.href = '/pricing';
-        }
-      });
+      console.log('No credits available, showing notification');
+      if (showModal) {
+        showModal('You have no generations left. Please purchase a plan to continue generating.');
+      }
       return false;
     }
     
