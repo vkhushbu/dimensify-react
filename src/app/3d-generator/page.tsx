@@ -187,7 +187,7 @@ export default function Community() {
     if (!jobIdRef.current) return;
     try {
       // Show message for each polling request
-      notification.info({
+      antNotification.info({
         message: "Model is generating",
         duration: 1.5,
         key: 'generating-model'
