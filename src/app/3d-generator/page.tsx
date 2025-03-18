@@ -115,7 +115,7 @@ const ResponsiveImage = styled(Image)`
 const QRCodeContainer = styled.div`
   position: absolute;
   bottom: 10px;
-  right: 10px;
+  left: 10px;
   z-index: 1000;
   background: white;
   padding: 5px;
