@@ -69,8 +69,12 @@ const Footer: React.FC = () => {
           </StyledParagraph>
 
           <SocialWrapper $gap={20} $direction="row">
-            <Instagram width={20} height={20} />
-            <Facebook width={10} height={18} />
+            <a href="https://www.instagram.com/dimensify3d?igsh=MWJ4Z2g0bWJwOWF4OA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer">
+              <Instagram width={20} height={20} />
+            </a>
+            <a href="https://www.facebook.com/share/15sTeDjLxq/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">
+              <Facebook width={10} height={18} />
+            </a>
             <Twitter width={20} height={20} />
           </SocialWrapper>
         </FlexBox>
