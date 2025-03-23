@@ -545,6 +545,13 @@ export default function Community() {
   };
 
   const handleGenerateModel = async () => {
+    // Debug log for generate button click
+    console.log('Generate button clicked', {
+      authToken: !!localStorage.getItem('authToken'),
+      image: !!image,
+      prompt: !!prompt
+    });
+
     // Check for auth token first
     const authToken = localStorage.getItem('authToken');
     if (!authToken) {
@@ -834,6 +841,20 @@ export default function Community() {
     setPrompt(e.target.value);
     setIsButtonDisabled(false); // Re-enable button when user types new prompt
   };
+
+  // Add debug effect for auth token
+  useEffect(() => {
+    console.log('Auth Token:', !!localStorage.getItem('authToken'));
+  }, []);
+
+  // Add button state debug log before return
+  console.log('Button State:', {
+    isButtonDisabled,
+    hasImage: !!image,
+    hasPrompt: !!prompt,
+    isGenerating,
+    isDisabled: isButtonDisabled || (!image && !prompt) || isGenerating
+  });
 
   return (
     <App>

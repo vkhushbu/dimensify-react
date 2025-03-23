@@ -270,5 +270,7 @@ export const logout = () => {
 // Add a new function to check if user is authenticated
 export const isAuthenticated = (): boolean => {
   const token = localStorage.getItem('token');
-  return !!token;
+  const authToken = localStorage.getItem('authToken');
+  console.log('Auth Check:', { token: !!token, authToken: !!authToken });
+  return !!(token || authToken);
 };
