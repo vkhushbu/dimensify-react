@@ -217,7 +217,7 @@ const PricingPage = () => {
           <Price>$2</Price>
           <StyledParagraph>Perfect for getting started</StyledParagraph>
           <FeatureList>
-            <li>10 Credits (=5 Generations)</li>
+            <li>10 Credits (=30 Generations)</li>
             <li>Model Generations</li>
             <li>Texture Generations</li>
           </FeatureList>
@@ -240,7 +240,7 @@ const PricingPage = () => {
           <Price>$15</Price>
           <StyledParagraph>For growing businesses</StyledParagraph>
           <FeatureList>
-            <li>10 Credits (=10 Generations)</li>
+            <li>40 Credits (=120 Generations)</li>
             <li>Model Generations</li>
             <li>Texture Generations</li>
           </FeatureList>
@@ -258,7 +258,7 @@ const PricingPage = () => {
           <Price>$80</Price>
           <StyledParagraph>For power users</StyledParagraph>
           <FeatureList>
-            <li>20 Credits (=10 Generations)</li>
+            <li>200 Credits (=600 Generations)</li>
             <li>Model Generations</li>
             <li>Texture Generations</li>
           </FeatureList>

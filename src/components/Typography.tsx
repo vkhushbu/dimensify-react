@@ -45,7 +45,7 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
 }))<StyledTitleProps>`
   font-size: ${(props) =>
     props.level === 1
-      ? "72px !important"
+      ? "64px !important"
       : props.level === 2
       ? "48px !important"
       : props.level === 3
@@ -60,8 +60,8 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
   font-weight: ${(props) =>
     props.fontWeight !== undefined ? props.fontWeight : 600} !important;
   margin: ${(props) => (props.margin !== undefined ? props.margin : "16px 0")};
-  text-align: ${(props) => props.align || "left"};
+  text-align: ${(props) => props.align || "center"};
   font-family: var(--font-figtree);
-  margin-top: 0px !important;
+  margin-top: 40px !important;
   margin-bottom: 0px !important;
 `;

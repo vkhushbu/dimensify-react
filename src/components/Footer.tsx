@@ -58,7 +58,7 @@ const Footer: React.FC = () => {
 
           <FlexBox $gap={20}>
             <CustomLink href="/">Home</CustomLink>
-            <CustomLink href="/">Community</CustomLink>
+            <CustomLink href="/arena">Arena</CustomLink>
             <CustomLink href="/">About Us</CustomLink>
           </FlexBox>
         </FlexBox>

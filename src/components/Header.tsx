@@ -269,11 +269,11 @@ const Header: React.FC = () => {
     { label: <Link href="/pricing">Pricing</Link>, key: "pricing" },
     {
       label: (
-        <Tooltip title="Coming Soon">
-          <Link href="#">Community</Link>
+        <Tooltip title="The Creator's Cup">
+          <Link href="/arena">Arena</Link>
         </Tooltip>
       ),
-      key: "community",
+      key: "arena",
     },
   ];
 
