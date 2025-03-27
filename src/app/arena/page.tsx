@@ -8,6 +8,8 @@ import { FaTrophy, FaQrcode, FaMedal } from 'react-icons/fa';
 import { API } from "@/utils";
 import { checkAuth } from "@/utils/auth-check";
 import { time } from "console";
+import ReactConfetti from 'react-confetti';
+import { useWindowSize } from 'react-use';
 
 const ArenaContainer = styled(Container)`
   padding: 40px 0;
@@ -74,6 +76,30 @@ const TimeRemaining = styled.div`
   color: ${props => props.theme.token.colorPrimary};
 `;
 
+const RewardMessage = styled.div`
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  text-align: center;
+  animation: fadeIn 0.5s ease-out;
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, -40%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+  }
+`;
+
+const RewardTitle = styled.h2`
+  color: ${props => props.theme.token.colorPrimary};
+  margin-bottom: 1rem;
+`;
+
 interface LeaderboardEntry {
   username: string;
   score: number;
@@ -87,6 +113,9 @@ const ArenaPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [currentUserRank, setCurrentUserRank] = useState<number | null>(null);
   const [weeklyProgress, setWeeklyProgress] = useState(0);
+  const [rewards, setRewards] = useState<number | null>(null);
+  const [showReward, setShowReward] = useState(false);
+  const { width, height } = useWindowSize();
 
   const fetchLeaderboard = async () => {
     try {
@@ -102,6 +131,7 @@ const ArenaPage = () => {
       setLeaderboard(data.leaderboard);
       setCurrentUserRank(data.currentUserRank);
       setWeeklyProgress(data.weeklyProgress);
+      setRewards(data.rewards);
       setIsLoading(false);
     } catch (error) {
       console.error('Error fetching leaderboard:', error);
@@ -135,14 +165,43 @@ const ArenaPage = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    console.log('Rewards value:', rewards);
+    if (rewards && rewards > 0) {
+      console.log('Showing reward animation');
+      setShowReward(true);
+      const timer = setTimeout(() => {
+        setShowReward(false);
+      }, 10000);
+      return () => clearTimeout(timer);
+    }
+  }, [rewards]);
+
   const handleQRUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files || !event.target.files[0]) return;
+    if (!event.target.files || !event.target.files[0]) {
+      console.log('No file selected');
+      return;
+    }
 
     const file = event.target.files[0];
+    console.log('File selected:', file.name, file.type); // Debug log
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      notification.error({
+        message: 'Invalid File',
+        description: 'Please upload an image file',
+        duration: 3,
+        placement: 'top'
+      });
+      return;
+    }
+
     const formData = new FormData();
     formData.append('qr', file);
 
     try {
+      console.log('Uploading QR code...'); // Debug log
       const response = await fetch(`${API.backendBase}/arena/submit-qr`, {
         method: 'POST',
         headers: {
@@ -151,7 +210,9 @@ const ArenaPage = () => {
         body: formData
       });
 
+      console.log('Response status:', response.status); // Debug log
       const data = await response.json();
+      console.log('Response data:', data); // Debug log
       
       if (response.ok) {
         notification.success({
@@ -160,7 +221,6 @@ const ArenaPage = () => {
           duration: 5,
           placement: 'top'
         });
-        // Refresh leaderboard after successful submission
         fetchLeaderboard();
       } else {
         notification.error({
@@ -171,6 +231,7 @@ const ArenaPage = () => {
         });
       }
     } catch (error) {
+      console.error('Upload error:', error); // Debug log
       notification.error({
         message: 'Error',
         description: 'Failed to submit QR code. Please try again.',
@@ -178,6 +239,9 @@ const ArenaPage = () => {
         placement: 'top'
       });
     }
+
+    // Clear the input
+    event.target.value = '';
   };
 
   if (isLoading) {
@@ -194,6 +258,25 @@ const ArenaPage = () => {
 
   return (
     <App>
+      {showReward && (
+        <>
+          <ReactConfetti
+            width={width}
+            height={height}
+            numberOfPieces={200}
+            recycle={true}
+            run={showReward}
+            colors={['#FFD700', '#87d068', '#108ee9']}
+            style={{ position: 'fixed', top: 0, left: 0, zIndex: 1001 }}
+          />
+          <RewardMessage>
+            <RewardTitle>🎉 Congratulations!</RewardTitle>
+            <StyledParagraph>
+              You've earned {rewards} free generations as a reward!
+            </StyledParagraph>
+          </RewardMessage>
+        </>
+      )}
       <ArenaContainer>
         <HeroSection>
           <StyledTitle level={2}>Creator's Arena</StyledTitle>
