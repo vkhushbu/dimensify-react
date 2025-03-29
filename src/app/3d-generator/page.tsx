@@ -563,35 +563,35 @@ export default function Community() {
       return;
     }
 
-    // Validate token by making a test request
-    try {
-      // localStorage.setItem('authToken', 'test_' + authToken);
-      const testResponse = await fetch(`${API.backendBase}/profile`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
+    // // Validate token by making a test request
+    // try {
+    //   // localStorage.setItem('authToken', 'test_' + authToken);
+    //   const testResponse = await fetch(`${API.backendBase}/profile`, {
+    //     headers: {
+    //       'Authorization': `Bearer ${authToken}`
+    //     }
+    //   });
 
-      if (!testResponse.ok) {
-        // Token is invalid or expired
-        localStorage.removeItem('authToken');
-        antNotification.error({
-          message: "Session Expired",
-          description: "Your session has expired. Please login again.",
-          duration: 4
-        });
-        return;
-      }
-    } catch (error) {
-      console.error('Token validation error:', error);
-      localStorage.removeItem('authToken');
-      antNotification.error({
-        message: "Connection Error",
-        description: "Unable to validate your session. Please try logging in again.",
-        duration: 4
-      });
-      return;
-    }
+    //   if (!testResponse.ok) {
+    //     // Token is invalid or expired
+    //     localStorage.removeItem('authToken');
+    //     antNotification.error({
+    //       message: "Session Expired",
+    //       description: "Your session has expired. Please login again.",
+    //       duration: 4
+    //     });
+    //     return;
+    //   }
+    // } catch (error) {
+    //   console.error('Token validation error:', error);
+    //   localStorage.removeItem('authToken');
+    //   antNotification.error({
+    //     message: "Connection Error",
+    //     description: "Unable to validate your session. Please try logging in again.",
+    //     duration: 4
+    //   });
+    //   return;
+    // }
 
     // Continue with existing auth and credits check
     if (!checkAuth()) return;
