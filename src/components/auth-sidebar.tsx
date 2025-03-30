@@ -8,6 +8,7 @@ import Login from "@/page-components/login";
 import Register from "@/page-components/register";
 import ChangePassword from "@/page-components/change-password";
 import ForgotPassword from "@/page-components/forgot-password";
+import ResetPassword from "@/page-components/reset-password";
 import { useState, useEffect } from "react";
 import EditProfile from "@/page-components/edit-profile";
 import type { DrawerProps } from 'antd';
@@ -50,11 +51,18 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({
     | "change-password"
     | "forgot-password"
     | "edit-profile"
+    | "reset-password"
   >("login");
 
   useEffect(() => {
     if (open) {
-      setCurrentPage("login");
+      // Check if we're on the reset password page
+      const email = new URLSearchParams(window.location.search).get('email');
+      if (email) {
+        setCurrentPage("reset-password");
+      } else {
+        setCurrentPage("login");
+      }
     }
   }, [open]);
 
@@ -65,6 +73,7 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({
       | "change-password"
       | "forgot-password"
       | "edit-profile"
+      | "reset-password"
   ) => {
     setCurrentPage(page);
   };
@@ -107,6 +116,9 @@ const AuthSidebar: React.FC<AuthSidebarProps> = ({
           <ForgotPassword showPage={showPage} />
         )}
         {currentPage === "edit-profile" && <EditProfile showPage={showPage} />}
+        {currentPage === "reset-password" && (
+          <ResetPassword showPage={showPage} onClose={onClose} />
+        )}
       </DrawerLayout>
     </>
   );
