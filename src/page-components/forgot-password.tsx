@@ -81,12 +81,6 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ showPage }) => {
         return;
       }
 
-      // Generate reset token
-      const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
-      
-      // Store reset token in localStorage
-      localStorage.setItem('passwordReset', JSON.stringify({ email, resetToken }));
-
       // Send reset email using EmailJS
       await emailjs.send(
         EMAIL_CONFIG.SERVICE_ID,
@@ -96,14 +90,12 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ showPage }) => {
           to_email: email,
           from_email: "info@dimensify.ai",
           from_name: "Dimensify",
-          subject: "Password Reset Request",
-          message: `Hello,
+          subject: "Password Reset Email",
+          message: `You have requested to reset your password. Click the link below to reset your password:
 
-Your password reset code is: ${resetToken}
+${window.location.origin}/reset-password?email=${email}
 
-This code will expire in 10 minutes. If you didn't request this reset, please ignore this email.
-
-Click here to reset your password: ${window.location.origin}/reset-password?email=${email}
+If you didn't request this reset, please ignore this email.
 
 Best regards,
 Dimensify Team`
@@ -111,11 +103,11 @@ Dimensify Team`
         EMAIL_CONFIG.PUBLIC_KEY
       );
 
-      showMessage("Password reset instructions sent to your email", "success");
+      showMessage("Password reset link sent to your email", "success");
       showPage("login");
     } catch (error) {
       console.error('Error:', error);
-      setErrorMessage("Failed to send reset instructions. Please try again.");
+      setErrorMessage("Failed to send reset link. Please try again.");
     } finally {
       setIsLoading(false);
     }
