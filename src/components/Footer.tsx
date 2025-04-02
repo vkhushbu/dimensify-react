@@ -44,6 +44,26 @@ const SocialWrapper = styled(FlexBox)`
   color: white;
 `;
 
+const FooterLinks = styled.div`
+  text-align: center;
+  margin: 20px 0;
+  font-size: 16px;
+  color: #ffffff80;
+`;
+
+const FooterLink = styled(CustomLink)`
+  color: #ffffff80;
+  
+  &:hover {
+    color: white;
+  }
+`;
+
+const Separator = styled.span`
+  margin: 0 10px;
+  color: #ffffff80;
+`;
+
 const Footer: React.FC = () => {
   return (
     <FooterContainer>
@@ -80,6 +100,23 @@ const Footer: React.FC = () => {
         </FlexBox>
 
         <DimensifyTitle>Dimensify</DimensifyTitle>
+        <FooterLinks>
+          <FooterLink href="/impressum" target="_blank" rel="noopener noreferrer">
+            Impressum
+          </FooterLink>
+          <Separator>|</Separator>
+          <FooterLink href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </FooterLink>
+          <Separator>|</Separator>
+          <FooterLink href="/terms-of-use" target="_blank" rel="noopener noreferrer">
+            Terms of Use
+          </FooterLink>
+          <Separator>|</Separator>
+          <FooterLink href="/3d-model-license" target="_blank" rel="noopener noreferrer">
+            3D Model License
+          </FooterLink>
+        </FooterLinks>
         <CopyRight color="white">
           © Copyright 2024, All Rights Reserved by Dimensify
         </CopyRight>

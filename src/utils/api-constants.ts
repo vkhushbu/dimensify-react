@@ -1,5 +1,5 @@
 const backendBase = "https://gen-lb.dimensify.ai";
-// const backendBase = "http://87.140.18.238:78";
+// const backendBase = "http://localhost:8003";
 
 const API_CONSTANTS = {
   backendBase,  // For backend API calls
@@ -20,4 +20,4 @@ const API_CONSTANTS = {
   UPLOAD_OBJ: `${backendBase}/ai/upload/model`,
 } as const;
 
-export const API = API_CONSTANTS;
+export const API = API_CONSTANTS;``
