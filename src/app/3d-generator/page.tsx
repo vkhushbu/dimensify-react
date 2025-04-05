@@ -833,12 +833,37 @@ export default function Community() {
     }
   };
 
+  const clearSiteData = () => {
+    // Clear specific localStorage items
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('taskId');
+    localStorage.removeItem('pollingInterval');
+    
+    // Clear sessionStorage
+    sessionStorage.clear();
+    
+    // Clear any cached data
+    if ('caches' in window) {
+      caches.keys().then(names => {
+        for (const name of names) {
+          caches.delete(name);
+        }
+      });
+    }
+  };
+
   // Add this useEffect to handle taskId from URL
   useEffect(() => {
     const taskId = searchParams.get('taskid');
     console.log("URL params changed, taskId:", taskId);
     
     if (taskId) {
+      // Clear any existing polling first
+      if (polling) {
+        clearInterval(polling);
+        setPolling(null);
+      }
+
       setJobId(taskId);
       setIsGenerating(true);
       console.log("if taskid, taskId:", taskId);
@@ -851,20 +876,41 @@ export default function Community() {
             setGlbUrl(getGlbUrl(response.glb));
             setIsGenerating(false);
           } else {
-            showMessage("Model not found", "error");
-            setIsGenerating(false);
+            // If model not found, try clearing site data and retry once
+            clearSiteData();
+            const retryResponse = await renderModel(taskId);
+            if (retryResponse.glb) {
+              setGlbUrl(getGlbUrl(retryResponse.glb));
+              setIsGenerating(false);
+            } else {
+              showMessage("Model not found. Please try scanning the QR code again.", "error");
+              setIsGenerating(false);
+            }
           }
         } catch (error) {
           console.error('Error rendering model:', error);
-          setIsGenerating(false);
-          showMessage("Failed to render model", "error");
+          // Try clearing site data and retry once on error
+          try {
+            clearSiteData();
+            const retryResponse = await renderModel(taskId);
+            if (retryResponse.glb) {
+              setGlbUrl(getGlbUrl(retryResponse.glb));
+              setIsGenerating(false);
+            } else {
+              showMessage("Failed to render model. Please try scanning the QR code again.", "error");
+              setIsGenerating(false);
+            }
+          } catch (retryError) {
+            showMessage("Failed to render model. Please try scanning the QR code again.", "error");
+            setIsGenerating(false);
+          }
         }
       };
 
       // Single call to render model
       fetchModel();
     }
-  }, [searchParams, showMessage]);
+  }, [searchParams, showMessage, polling]);
 
   // Update the prompt change handler
   const handlePromptChange = (e: React.ChangeEvent<HTMLInputElement>) => {
