@@ -83,27 +83,23 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
 
   return (
     <html lang="en">
-      <Head>
+      <head>
         <title>Dimensify</title>
         <link rel="icon" href="/favicon.ico" />
+      </head>
+      <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <Script
-          strategy="afterInteractive"
           src="https://www.googletagmanager.com/gtag/js?id=G-NTSS6E6FVC"
-        />
-        <Script
-          id="google-analytics"
           strategy="afterInteractive"
-        >
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-
             gtag('config', 'G-NTSS6E6FVC');
           `}
         </Script>
-      </Head>
-      <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
           <AntdRegistry>
             <ConfigProvider theme={theme}>
