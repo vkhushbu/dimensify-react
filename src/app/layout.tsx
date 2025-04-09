@@ -17,6 +17,7 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Suspense } from 'react';
+import Script from 'next/script'
 
 const interFont = Inter({
   variable: "--font-inter",
@@ -85,6 +86,22 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
       <Head>
         <title>Dimensify</title>
         <link rel="icon" href="/favicon.ico" />
+        <Script
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=G-NTSS6E6FVC"
+        />
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
+        >
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-NTSS6E6FVC');
+          `}
+        </Script>
       </Head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
