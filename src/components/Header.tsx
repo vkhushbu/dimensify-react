@@ -185,6 +185,12 @@ const Header: React.FC = () => {
               'Authorization': `Bearer ${token}`
             }
           });
+          if(response.status === 401 || response.status === 403) {
+            localStorage.removeItem("authToken");
+            window.location.reload();
+            throw new Error("Session expired, please login again");
+          }
+    
           const data = await response.json();
           if (data.data?.generationLeft !== undefined) {
             setGenerationsLeft(data.data.generationLeft);

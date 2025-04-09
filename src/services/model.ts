@@ -106,6 +106,11 @@ export const generateModelFromImage = async (
       },
     });
 
+    if(response.status==403 || response.status==401){
+      localStorage.removeItem("authToken");
+      window.location.reload();
+      throw new Error("Session expired, please login again");
+    }
     if (!response.ok) {
       const errorResponse = await response.json();
       throw new Error(errorResponse.message || "Something went wrong");

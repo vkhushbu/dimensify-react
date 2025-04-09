@@ -11,6 +11,12 @@ export async function checkCredits(showModal?: (message: string) => void): Promi
       }
     });
     
+    if(response.status === 401 || response.status === 403) {
+      localStorage.removeItem("authToken");
+      window.location.reload();
+      throw new Error("Session expired, please login again");
+    }
+
     const data = await response.json();
     console.log('Credit check response:', data);
     

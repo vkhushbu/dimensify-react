@@ -187,6 +187,12 @@ export default function Community() {
           'Authorization': `Bearer ${authToken}`
         }
       });
+
+      if(response.status === 401 || response.status === 403) {
+        localStorage.removeItem("authToken");
+        window.location.reload();
+        throw new Error("Session expired, please login again");
+      }
       const data = await response.json();
       if (data.data?.generationLeft !== undefined) {
         // Assuming you have access to the Header component's state
@@ -229,6 +235,13 @@ export default function Community() {
             'Authorization': `Bearer ${authToken}`
           }
         });
+
+        if(profileResponse.status === 401 || profileResponse.status === 403) {
+          localStorage.removeItem("authToken");
+          window.location.reload();
+          throw new Error("Session expired, please login again");
+        }
+
         const profileData = await profileResponse.json();
         if (profileData.data?.generationLeft !== undefined) {
           window.dispatchEvent(new CustomEvent('updateGenerations', { 
