@@ -60,7 +60,7 @@ export const StyledTitle = styled(Title).attrs<StyledTitleProps>((props) => ({
   font-weight: ${(props) =>
     props.fontWeight !== undefined ? props.fontWeight : 600} !important;
   margin: ${(props) => (props.margin !== undefined ? props.margin : "16px 0")};
-  text-align: ${(props) => props.align || "center"};
+  text-align: ${(props) => props.align || "left"};
   font-family: var(--font-figtree);
   margin-top: 40px !important;
   margin-bottom: 0px !important;
