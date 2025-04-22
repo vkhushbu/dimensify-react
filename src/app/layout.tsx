@@ -5,7 +5,7 @@ import "./../styles/fonts.css";
 import "./../styles/bootstrap-utilities.min.css";
 import "./../styles/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
-import { ConfigProvider, Layout, App as AntdApp } from "antd";
+import { ConfigProvider, Layout, App as AntdApp, notification as antNotification, Button } from "antd";
 import styled, { ThemeProvider } from "styled-components";
 import theme from "./theme/themeConfig";
 import StyledComponentsRegistry from "./registry";
@@ -33,8 +33,37 @@ const AppLayout = styled(Layout)`
   background-color: #fff;
 `;
 
+// Create a new component for the notification
+function WelcomeNotification() {
+  const { notification } = AntdApp.useApp();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      notification.info({
+        message: "Welcome to Dimensify!",
+        description: "Get started with 20 free generations - no credit card required.",
+        placement: "topRight",
+        duration: 15,
+        btn: (
+          <Button type="primary" size="small" onClick={() => {
+            notification.destroy();
+            window.location.href = '/3d-generator';
+          }}>
+            Start Generating
+          </Button>
+        ),
+      });
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
+  return null;
+}
+
 function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
   const searchParams = useSearchParams();
+  const { notification } = AntdApp.useApp();
 
   useEffect(() => {
     const token = searchParams.get('token');
@@ -81,6 +110,26 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
 
   console.log("Client ID:", process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
+  useEffect(() => {
+    // Use notification from App context
+    setTimeout(() => {
+      notification.info({
+        message: "Welcome to Dimensify!",
+        description: "Get started with 20 free generations - no credit card required.",
+        placement: "topRight",
+        duration: 15,
+        btn: (
+          <Button type="primary" size="small" onClick={() => {
+            notification.destroy();
+            window.location.href = '/3d-generator';
+          }}>
+            Start Generating
+          </Button>
+        ),
+      });
+    }, 1000);
+  }, [notification]);
+
   return (
     <html lang="en">
       <head>
@@ -108,6 +157,7 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
                   <AntdApp>
                     <MessageProvider>
                       <AppLayout>
+                        <WelcomeNotification />
                         <Header />
                         {children}
                         <Footer />
