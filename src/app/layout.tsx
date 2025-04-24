@@ -135,6 +135,24 @@ function LayoutContent({ children }: Readonly<{ children: React.ReactNode }>) {
       <head>
         <title>Dimensify</title>
         <link rel="icon" href="/favicon.ico" />
+        
+        {/* Basic Meta Tags */}
+        <meta name="description" content="Create 3D models from text or images using generative AI." />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        
+        {/* Open Graph / Facebook */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://dimensify.ai" />
+        <meta property="og:title" content="Dimensify – AI-Powered 3D Model Generation" />
+        <meta property="og:description" content="Create 3D models from text or images using generative AI." />
+        <meta property="og:image" content="https://dimensify.ai/assets/preview.png" />
+        
+        {/* Twitter */}
+        <meta property="twitter:card" content="summary_large_image" />
+        <meta property="twitter:url" content="https://dimensify.ai" />
+        <meta property="twitter:title" content="Dimensify – AI-Powered 3D Model Generation" />
+        <meta property="twitter:description" content="Create 3D models from text or images using generative AI." />
+        <meta property="twitter:image" content="https://dimensify.ai/assets/preview.png" />
       </head>
       <body className={`${interFont.variable} ${figtreeFont.variable}`}>
         <Script
