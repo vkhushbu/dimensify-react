@@ -1,0 +1,126 @@
+"use client";
+
+import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { ConfigProvider, Layout, App as AntdApp, notification as antNotification, Button } from "antd";
+import styled, { ThemeProvider } from "styled-components";
+import theme from "./theme/themeConfig";
+import StyledComponentsRegistry from "./registry";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { MessageProvider } from "@/context/message-context";
+import { useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import Script from 'next/script';
+
+const AppLayout = styled(Layout)`
+  background-color: #fff;
+`;
+
+function WelcomeNotification() {
+  const { notification } = AntdApp.useApp();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      notification.info({
+        message: "Welcome to Dimensify!",
+        description: "Get started with 20 free generations - no credit card required.",
+        placement: "topRight",
+        duration: 15,
+        btn: (
+          <Button type="primary" size="small" onClick={() => {
+            notification.destroy();
+            window.location.href = '/3d-generator';
+          }}>
+            Start Generating
+          </Button>
+        ),
+      });
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [notification]);
+
+  return null;
+}
+
+export default function ClientLayout({ children }: { children: React.ReactNode }) {
+  const searchParams = useSearchParams();
+  const { notification } = AntdApp.useApp();
+
+  useEffect(() => {
+    const token = searchParams.get('token');
+    if (token) {
+      localStorage.setItem('authToken', token);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_USE_ENV === 'true') {
+      const originalError = console.error;
+      console.error = (...args) => {
+        const skipMessages = [
+          'Login Failed',
+          'Google',
+          'Warning:',
+          'Error:',
+          'Invalid prop',
+          'React does not recognize',
+          'componentWillReceiveProps',
+          'antd',
+          'ant-design'
+        ];
+        
+        if (skipMessages.some(msg => 
+          args[0]?.toString().includes(msg) || 
+          args[0]?.message?.includes(msg)
+        )) {
+          return;
+        }
+        originalError.apply(console, args);
+      };
+      
+      return () => {
+        console.error = originalError;
+      };
+    }
+  }, []);
+
+  return (
+    <>
+      <Script
+        src="https://www.googletagmanager.com/gtag/js?id=G-NTSS6E6FVC"
+        strategy="afterInteractive"
+      />
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-NTSS6E6FVC');
+        `}
+      </Script>
+      <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
+        <AntdRegistry>
+          <ConfigProvider theme={theme}>
+            <StyledComponentsRegistry>
+              <ThemeProvider theme={theme}>
+                <AntdApp>
+                  <MessageProvider>
+                    <AppLayout>
+                      <WelcomeNotification />
+                      <Header />
+                      {children}
+                      <Footer />
+                    </AppLayout>
+                  </MessageProvider>
+                </AntdApp>
+              </ThemeProvider>
+            </StyledComponentsRegistry>
+          </ConfigProvider>
+        </AntdRegistry>
+      </GoogleOAuthProvider>
+    </>
+  );
+}
